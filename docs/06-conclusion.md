@@ -56,7 +56,7 @@ There is a real constraint on the second, and it should be stated with the oppor
 
 Three sentences, each earned by a chapter rather than asserted.
 
-**The ledger is the product, but not because it is rare.** Four vendors converged on "the log is not the window" from four directions. OrgOS does not need to prove the idea; it needs to prove the combination — one record that the model can query and the policy engine can evaluate, with a scope the governed party cannot reset.
+**The ledger is the product, but not because it is rare.** Three vendors converged on "the log is not the window" from three directions, and a fourth — Mastra — ships replay while explicitly refusing to be the record: its snapshots are "deleted once the run finishes." OrgOS does not need to prove the idea; it needs to prove the combination — one record that the model can query and the policy engine can evaluate, with a scope the governed party cannot reset.
 
 **Most of the system should be adopted, not built.** MAF's harness defaults, AgentCore's managed primitives, Mastra's durable HITL. Re-implementing compaction is a cost centre with a public reference implementation. Apache 2.0 makes "we have tool approval and replay" free to adopt and free for a competitor to match.
 
