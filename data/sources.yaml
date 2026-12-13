@@ -1,0 +1,1055 @@
+# Source ledger
+#
+# Single source of truth for every citation used in this repository.
+# Rules:
+#   - Every URL here was actually fetched or returned by a search during research.
+#   - `tier` follows docs/00-method.md. tier 1 = strongest.
+#   - `confidence` describes how much weight the report puts on the claim,
+#     not how good the publisher is.
+#   - Never add a source you have not opened. Add `verified: search-only`
+#     when you only saw it in a result snippet.
+#
+# Update protocol: append, never silently rewrite. If a fact changes,
+# bump `as_of` and add a note.
+
+schema_version: "1.0"
+as_of: "2026-12-13"
+
+sources:
+  # ---------------------------------------------------------------- analyst
+  - id: gartner-hype-agentic-2026
+    title: "Hype Cycle for Agentic AI 2026"
+    publisher: Gartner
+    year: 2026
+    tier: 1
+    url: https://www.gartner.com/en/articles/hype-cycle-for-artificial-intelligence
+    verified: fetched
+    supports:
+      - "17% of organizations have deployed AI agents"
+      - ">60% expect to deploy within two years; described as the most aggressive adoption curve in the survey"
+      - "agentic AI at Peak of Inflated Expectations for a second consecutive cycle"
+      - "2-5 years to mainstream adoption"
+      - "governance, identity, observability and FinOps named as prerequisite investments"
+    used_in: []
+
+  - id: gartner-cancel-40pct
+    title: "Gartner Predicts Over 40% of Agentic AI Projects Will Be Canceled by End of 2027"
+    publisher: Gartner
+    year: 2025
+    tier: 1
+    url: https://www.gartner.com/en/newsroom/press-releases/2025-06-25-gartner-predicts-over-40-percent-of-agentic-ai-projects-will-be-canceled-by-end-of-2027
+    verified: search-only
+    supports:
+      - ">40% of agentic AI projects canceled by end-2027 (cost, unclear value, inadequate risk controls)"
+      - "'agent washing' — only ~130 of thousands of self-described agentic vendors are real"
+      - "15% of day-to-day work decisions made autonomously by 2028 (0% in 2024)"
+      - "33% of enterprise apps include agentic AI by 2028 (<1% in 2024)"
+    caveat: "Wording is *canceled*, not *technically failed*. Do not conflate."
+    used_in: []
+
+  - id: gartner-reality-check
+    title: "AI Agent Success Requires Reliability Before Autonomy"
+    publisher: Gartner
+    year: 2026
+    tier: 1
+    url: https://www.gartner.com/en/articles/ai-agent-reality-check
+    verified: fetched
+    supports:
+      - ">90% of IT leaders expect significant productivity benefits from agents"
+      - "through 2028, >50% of AI initiatives halt on unresolved agentic identity"
+      - "Goldilocks zone: multiple acceptable outcomes, contained error impact"
+      - "recommends 'human exceptioneering' and full-stack composite architecture"
+    used_in: []
+
+  - id: gartner-spend-2027
+    title: "Gartner Forecasts AI Infrastructure Spending to Represent 59% of Total Global AI Spending in 2027"
+    publisher: Gartner
+    year: 2026
+    tier: 1
+    url: https://www.gartner.com/en/newsroom/press-releases/2026-11-12-gartner-forecasts-artificial-intelligence-infrastructure-spending-to-represent-59-percent-of-total-global-artificial-intelligence-spending-in-2027
+    verified: search-only
+    supports:
+      - "narrow line item 'AI Agents and Assistants': $30B (2026) -> $67B (2027)"
+      - "total AI spending $2.75T (2026) -> $4.05T (2027)"
+    caveat: "A widely recirculated '$201.9B agentic AI spend 2026, +141%' figure could not be traced to a Gartner primary. ~6.7x spread. Do not average — present as a definitional problem."
+    used_in: []
+
+  - id: mckinsey-state-of-ai-2025
+    title: "The State of AI: Global Survey 2025"
+    publisher: McKinsey
+    year: 2025
+    tier: 1
+    url: https://www.mckinsey.com/StateofAIReport
+    verified: search-only
+    supports:
+      - "62% experimenting with agents, 23% scaling one anywhere"
+      - "no more than 10% scaling agents in any single business function"
+      - "39% attribute any EBIT impact to AI; most <5%; ~6% high performers"
+    used_in: []
+
+  - id: deloitte-guardrails-2026
+    title: "AI agents are scaling faster than their guardrails"
+    publisher: Deloitte
+    year: 2026
+    tier: 1
+    url: https://www.deloitte.com/us/en/insights/topics/emerging-technologies/ai-agents-scaling-faster.html
+    verified: search-only
+    supports:
+      - "3,235 IT and business leaders across 24 countries"
+      - "21% have a mature agentic governance model; 74% expect to use agents by 2027"
+      - "~80% lack decision boundaries, real-time monitoring, or audit trails"
+    used_in: []
+
+  # ------------------------------------------------------------- governance
+  - id: linux-foundation-aaif
+    title: "Linux Foundation Announces the Formation of the Agentic AI Foundation"
+    publisher: Linux Foundation
+    year: 2025
+    tier: 1
+    url: https://www.linuxfoundation.org/press/linux-foundation-announces-the-formation-of-the-agentic-ai-foundation
+    verified: search-only
+    supports:
+      - "AAIF founded 2025-12-09; MCP (Anthropic), goose (Block), AGENTS.md (OpenAI) donated"
+      - "platinum members include AWS, Google, Microsoft, Bloomberg, Cloudflare"
+    used_in: []
+
+  - id: aaif-anniversary
+    title: "AAIF turns one: the people building the internet of agents"
+    publisher: Agentic AI Foundation
+    year: 2026
+    tier: 2
+    url: https://aaif.io/blog/aaif-turns-one-the-people-building-the-internet-of-agents
+    verified: fetched
+    supports:
+      - "49 -> 310 member organizations in one year"
+      - "3 -> 10 open source projects; >5B MCP SDK downloads"
+      - "51% of members run agentic AI in production at scale; 89% use or evaluate MCP"
+    caveat: "Self-reported member survey — selection bias toward committed adopters."
+    used_in: []
+
+  - id: mcp-2026-07-28
+    title: "The 2026-07-28 Specification"
+    publisher: Model Context Protocol Blog
+    year: 2026
+    tier: 1
+    url: https://blog.modelcontextprotocol.io/posts/2026-07-28/
+    verified: search-only
+    supports:
+      - "stateless protocol: no initialize handshake, no session ID"
+      - "header-based routing via Mcp-Method / Mcp-Name"
+      - "cacheable list results; formal extensions framework"
+    used_in: []
+
+  # ---------------------------------------------------- first-party vendors
+  - id: anthropic-unhobbling
+    title: "Unhobbling agent harnesses"
+    publisher: Anthropic (claude.dev), author Lance Martin
+    year: 2026
+    published: "2026-12-08"
+    tier: 1
+    url: https://claude.dev/blog/unhobbling-agent-harnesses/
+    verified: fetched
+    supports:
+      - "verification ritual ('look the order up again after any refund or escalation'): +23% cost per ticket, no performance gain, across 44 tickets"
+      - "reviewer checking every tool call: +89% cost per ticket, no accuracy gain"
+      - "reviewer moved from intermediate build stages to a single final completion check between Opus 4.5 and 4.6"
+      - "prescribed fixed step order deprecated: Claude Code removed >80% of its system prompt with no measurable loss on coding evals"
+      - "rule patterns moved from fixed instruction to contextual judgment ('match the surrounding code's comment density, naming, idiom')"
+      - "'Across several enterprise deployments, a single agent using skills to manage its context often outperformed a pre-defined team of specialist sub-agents'"
+      - "mandatory delegation to a specialist: +55% cost per ticket vs specialist offered but not required"
+      - "IMPORTANT/MUST/CRITICAL boosters: +11% cost per ticket"
+      - "audit commands (prompt-audit, harness-audit) on 8 planted anti-patterns: -23% cost per ticket, +0.8pt accuracy"
+      - "guidance: 'avoid fixed sub-agent roles (e.g. roles that mirror your org chart)'"
+      - "guidance: 'let Claude divide work by the context each part needs'"
+      - "guidance: prefer general tools with simple interfaces (shell, SQL); keep narrow tools only where they enforce a boundary"
+    caveat: >-
+      Vendor-run toy support-desk benchmark with planted anti-patterns; the
+      authors themselves call it illustrative. Directionally strong, not a law.
+      CRITICAL NUANCE for this repo: the finding is against *mandatory*
+      delegation and *fixed role* sub-agents doing fact-finding — not against
+      adversarial review of decisions. Do not over-generalize it.
+    used_in: []
+
+  - id: anthropic-managed-agents
+    title: "Scaling Managed Agents: Decoupling the brain from the hands"
+    publisher: Anthropic
+    year: 2026
+    tier: 1
+    url: https://www.anthropic.com/research/managed-agents
+    verified: search-only
+    supports:
+      - "harness moved out of the sandbox: p50 TTFT -60%, p95 TTFT -90%"
+      - "credentials never reachable from the code-execution sandbox"
+      - "session log getEvents() is durable context outside the context window"
+    used_in: []
+
+  - id: anthropic-subagents
+    title: "How the agent loop works (turns and budget)"
+    publisher: Anthropic (code.claude.com)
+    year: 2026
+    tier: 1
+    url: https://code.claude.com/docs/en/agent-sdk/agent-loop
+    verified: fetched
+    replacement_for: "docs.anthropic.com/en/docs/agent-sdk/subagents"
+    supports:
+      - "maxBudgetUsd / max_budget_usd is compared against total_cost_usd, which INCLUDES subagent requests"
+      - "at the cap, new subagent spawns fail with 'Budget limit reached'; running background subagents stop; run ends error_max_budget_usd"
+      - "per-subagent tool allow-lists"
+      - "CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH (default 3); concurrency caps"
+    caveat: >-
+      The originally assigned URL (docs.anthropic.com/.../subagents) returned an
+      infrastructure error on four hosts — not a 404. This page carries the same
+      budget semantics and was fetched successfully. Re-attempt the original if
+      spend-cap default values are needed verbatim.
+    used_in: [05]
+
+  - id: aws-agentcore-ga
+    title: "Amazon Bedrock AgentCore is now generally available"
+    publisher: AWS
+    year: 2025
+    tier: 1
+    url: https://aws.amazon.com/about-aws/whats-new/2025/10/amazon-bedrock-agentcore-available/
+    verified: search-only
+    supports:
+      - "Runtime / Memory / Gateway / Identity / Observability / Browser / Code Interpreter"
+      - "8-hour execution windows, per-session isolation, A2A, OpenTelemetry"
+    used_in: []
+
+  - id: aws-agentcore-faq
+    title: "What is Amazon Bedrock AgentCore?"
+    publisher: AWS
+    year: 2026
+    tier: 1
+    url: https://aws.amazon.com/bedrock/agentcore/faqs/
+    verified: fetched
+    supports:
+      - "composable primitives usable independently"
+      - "per-session microVM isolation; VPC + PrivateLink across all services"
+      - "Cedar policy layer constrains what an agent may do"
+      - "framework-agnostic: Strands, LangGraph, CrewAI, LlamaIndex, OpenAI Agents SDK, Claude Agent SDK"
+    used_in: []
+
+  - id: aws-agentcore-policy
+    title: "Policy in Amazon Bedrock AgentCore"
+    publisher: AWS documentation
+    year: 2026
+    tier: 1
+    url: https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/policy.html
+    verified: fetched
+    supports:
+      - "policy intercepts agent traffic through AgentCore Gateways and evaluates each request before allowing tool access"
+      - "'deterministic enforcement with strong guarantees... at the boundary outside of agent's code'"
+      - "explicit aim: reduce 'the risk of policy bypass through agent manipulation'"
+      - "Cedar authorization language"
+      - "temporal policies: nth-call rules, approval before a transfer, running total under a budget"
+    used_in: [02]
+
+  - id: opa-agent-tool-calling
+    title: "Agent Tool Calling"
+    publisher: Open Policy Agent documentation
+    year: 2026
+    tier: 1
+    url: https://www.openpolicyagent.org/docs/agent-tool-calling
+    verified: fetched
+    supports:
+      - "harness is the Policy Enforcement Point; OPA is the Policy Decision Point"
+      - "before the harness runs a tool call, it asks OPA for a decision"
+      - "deny reasons returned to the model; decision logs for audit; bundle updates without restarting agents"
+    used_in: [02]
+
+  - id: openfga-mcp-authz
+    title: "MCP Server Authorization"
+    publisher: OpenFGA documentation
+    year: 2026
+    tier: 1
+    url: https://openfga.dev/docs/use-cases/mcp-server-authorization
+    verified: fetched
+    supports:
+      - "per-tool, per-resource checks on every MCP request"
+      - "'model the agent as its own principal so you can scope and revoke its access independently'"
+      - "time-bounded temporal grants"
+    used_in: [02]
+
+  - id: ms-foundry-agents
+    title: "Agents in Microsoft Foundry"
+    publisher: Microsoft Learn
+    year: 2026
+    tier: 1
+    url: https://learn.microsoft.com/azure/foundry/agents/overview
+    verified: search-only
+    supports:
+      - "three tiers: prompt agents, voice prompt agents, hosted agents"
+      - "all tiers converge on the Responses API as the tool-orchestration contract"
+      - "per-agent Entra identity; session-level state persistence"
+    used_in: []
+
+  - id: ms-maf-build-2026
+    title: "Microsoft Agent Framework at BUILD 2026: Agent Harness, Hosted Agents, CodeAct"
+    publisher: Microsoft DevBlogs
+    year: 2026
+    tier: 1
+    url: https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-at-build-2026-announce/
+    verified: search-only
+    supports:
+      - "MAF 1.0 GA 2026-04-02, converging AutoGen + Semantic Kernel"
+      - "commoditized harness features: context compaction, FileMemoryProvider, TodoProvider, AgentModeProvider (plan/execute), AgentSkillsProvider, BackgroundAgentsProvider, ToolApprovalAgent"
+      - "OpenTelemetry tracing as a default"
+    used_in: []
+
+  - id: ms-entra-agent-id
+    title: "What's new in Microsoft Entra Agent ID"
+    publisher: Microsoft Learn
+    year: 2026
+    tier: 1
+    url: https://learn.microsoft.com/en-us/entra/agent-id/whats-new-agent-id
+    verified: fetched
+    supports:
+      - "Entra Agent ID generally available; agents as first-class identities"
+      - "agent identity blueprints; named human sponsor per agent"
+      - "Conditional Access for agents; access packages; sponsor lifecycle workflows"
+      - "agent registry converging under Microsoft Agent 365"
+    used_in: []
+
+  - id: openai-agents-api
+    title: "Introducing the Agents API"
+    publisher: OpenAI
+    year: 2026
+    tier: 1
+    url: https://openai.com/index/introducing-the-agents-api
+    verified: search-only
+    supports:
+      - "Codex harness exposed as a service"
+      - "multi_agent.max_concurrent_subagents, vault_ids"
+      - "pluggable sandbox providers (E2B, Modal, Cloudflare, Daytona)"
+      - "automatic context compaction and tool search"
+    used_in: []
+
+  - id: xai-grok-bot-security
+    title: "Security overview — Grok Bot"
+    publisher: xAI
+    year: 2026
+    tier: 1
+    url: https://docs.x.ai/grok-bot/security
+    verified: search-index
+    supports:
+      - "four trust boundaries: user device, platform servers, the Bot's computer, outside services"
+      - "'the agent harness runs outside that computer' — harness/compute decoupling, independently reached"
+      - "dedicated Firecracker microVM per member with durable storage; idle machines hibernate and wake on next tool call"
+      - "'LIMITS THAT DON'T DEPEND ON THE LLM': because a model can be misled, the platform enforces isolation, network rules, connector policies and inference hooks directly"
+      - "'the model never sees passwords or tokens'; logins filled by reference; model sees which logins are saved, never the values"
+      - "connectors are MCP servers; OAuth tokens never reach the Bot or its computer"
+      - "'A Bot inherits the user's permissions... a personal Bot can't reach anything its owner can't'"
+      - "Enterprise: audit log of admin changes; Action Recording can export Bot actions to an external collector"
+      - "separate store on the harness host for conversations, memories, routines, uploaded files"
+    caveat: >-
+      Direct fetch blocked in this environment; read via search-index excerpts of
+      this page. Re-verify verbatim quotes before publication. This single page
+      invalidated an earlier claim that xAI publishes no harness internals —
+      it documents the control plane more explicitly than Microsoft does.
+    used_in: [02, 03]
+
+  - id: xai-grok-bot-docs
+    title: "Grok Bot — product documentation"
+    publisher: xAI
+    year: 2026
+    tier: 1
+    url: https://x.ai/docs/grok-bot
+    verified: search-index
+    supports:
+      - "persistent cloud computer with browser, filesystem, terminal; Bots share it"
+      - "Bots message each other and share context in threads; group chats where they pass work and assign ownership"
+      - "skills saved from a single walkthrough, re-run on a schedule"
+      - "only pulls the human in for judgment calls / approvals"
+    used_in: [03]
+
+  - id: xai-multi-agent
+    title: "Multi agent (Realtime Multi-agent Research)"
+    publisher: xAI Docs
+    year: 2026
+    tier: 1
+    url: https://docs.x.ai/developers/model-capabilities/text/multi-agent
+    verified: fetched
+    supports:
+      - "grok-4.20-multi-agent: leader agent synthesizes a panel of collaborating agents"
+      - "specialization by function: web search, data analysis, synthesis"
+      - "beta; API surface subject to breaking change"
+    used_in: []
+
+  - id: xai-grok-47
+    title: "Grok 4.7 model card"
+    publisher: xAI (docs.grok.com)
+    year: 2026
+    tier: 1
+    url: https://docs.grok.com/developers/grok-4-7
+    verified: fetched
+    supports:
+      - "500k context; tools: function calling, web search, X search, code execution"
+      - "encrypted reasoning content returned by default on the Responses API"
+      - "recommends prompt_cache_key for cache locality in long agent loops"
+      - "long agent loops benefit from context compaction"
+    used_in: []
+
+  - id: xai-agent-tools-api
+    title: "xAI Grok 4.1 Fast and Agent Tools API Release"
+    publisher: AgentLensHQ
+    year: 2026
+    tier: 3
+    url: https://agentlenshq.com/blogs/115849a1-7570-420b-8ebe-06c84c67df93
+    verified: fetched
+    supports:
+      - "Agent Tools API: server-side search, files search, code execution sandbox, MCP tools"
+      - "tool calls priced from $5 per 1,000 successful invocations"
+      - "2M-token context on Grok 4.1 Fast; long-horizon RL for multi-turn stability"
+    caveat: "Third-party summary of xAI announcements. Cross-check pricing claims against xAI's own docs before quoting."
+    used_in: []
+
+  - id: workbuddy-overview
+    title: "What Is Tencent WorkBuddy? — product documentation"
+    publisher: Tencent WorkBuddy
+    year: 2026
+    tier: 2
+    url: https://www.workbuddy.ai/docs/workbuddy/Overview
+    verified: fetched
+    supports:
+      - "agent loop with autonomous planning, multimodal task processing, local file operations"
+      - "deliverables surfaced as artifacts in a results panel"
+      - "deep research and document/PPT generation as first-class task classes"
+    caveat: "Product documentation. Describes behavior, not internals."
+    used_in: []
+
+  - id: workbuddy-arch-articles
+    title: "WorkBuddy architecture write-ups (Tencent Cloud Community)"
+    publisher: Tencent Cloud Community
+    year: 2026
+    tier: 3
+    url: https://cloud.tencent.com/developer/article/2748095
+    verified: unverified
+    supports:
+      - "claimed five-layer architecture, cloud-sandbox + local dual mode"
+      - "Harness named as the core competency"
+      - "Skill / Expert / Connector extension triad"
+      - "WMA (WorkBuddy Managed Agents): agent runtime + harness + model + management plane"
+    caveat: "Community/vendor articles. Naming and structure only — do not cite as architecture proof."
+    used_in: []
+
+  # ---------------------------------------------------------- academic
+  - id: ica-arxiv
+    title: "Model-Native Computing Architecture: Envisioning Future System Architecture Through the Lens of Computer Architecture"
+    authors: "Hai Lin, Hoilam Pao, Shaoxiong Zhan, Hai-Tao Zheng"
+    publisher: arXiv 2606.00288 (v1 2026-05-29, v3 2026-06-24)
+    year: 2026
+    tier: 1
+    url: https://arxiv.org/abs/2606.00288
+    verified: fetched
+    supports:
+      - "framework is named ICA (Intelligent Computing Architecture) — NOT 'ICAM'"
+      - "probabilistic execution plane ('what can be computed') vs deterministic control plane ('what should be computed')"
+      - "six functional layers passing through a graded crossover"
+      - "Semantic Locality, Context Budget, Agent Speedup heuristics"
+      - "self-described: 'a conceptual and survey contribution with no new experimental results'"
+    caveat: >-
+      Authors name predictive validation as 'the principal open task'. Cite as a
+      frame for organizing decisions, never as evidence the frame is correct.
+    used_in: [02, 05]
+
+  # ------------------------------------------------------ open source
+  - id: letta-agent-loop
+    title: "Rearchitecting Letta's Agent Loop: Lessons from ReAct, MemGPT, & Claude Code"
+    publisher: Letta
+    year: 2026
+    tier: 2
+    url: https://letta.com/blog/letta-v1-agent
+    verified: search-only
+    supports:
+      - "agent-loop designs converge on frontier-model-native patterns"
+      - "heartbeat send_message deprecated in favor of native reasoning"
+      - "termination is a harness responsibility, not a model responsibility"
+    used_in: []
+
+  - id: langgraph
+    title: "LangGraph"
+    publisher: LangChain
+    year: 2026
+    tier: 2
+    url: https://github.com/langchain-ai/langgraph
+    verified: search-only
+    supports:
+      - "durable execution with checkpointing"
+      - "human-in-the-loop state inspection"
+      - "short-term and long-term memory; Deep Agents layer"
+    used_in: []
+
+  - id: mastra-overview
+    title: "Mastra Framework — everything you need to build AI agents in TypeScript"
+    publisher: Mastra
+    year: 2026
+    tier: 1
+    url: https://mastra.ai/ai-agent-framework
+    verified: fetched
+    supports:
+      - "Tool Approval: 'Require a human or external system to approve or reject any tool call before it executes'"
+      - "Rewind and Replay: persisted workflow state, time-travel to any step with its original context"
+      - "Workspaces: filesystems, sandboxed code execution, reusable skill files"
+      - "Supervisor agents; guardrails, scorers, evals, tracing, per-trace token/latency/cost metrics"
+      - "Apache 2.0; enterprise tier adds RBAC/SSO/IAM/network policy"
+    caveat: >-
+      This materially narrows the 'TypeScript has no governance layer' claim.
+      Pre-execution approval and replay are NOT differentiators. Do not claim them.
+    used_in: [04, 05]
+
+  - id: mastra-hitl-agents
+    title: "Human-in-the-loop (Agents)"
+    publisher: Mastra Docs
+    year: 2026
+    tier: 1
+    url: https://mastra.ai/docs/agents/human-in-the-loop
+    verified: fetched
+    supports:
+      - "suspend() / resume() / bail(); per-step resumeSchema and suspendSchema"
+      - "listSuspendedRuns({threadId, resourceId}) discovers pending runs from storage"
+      - "approveToolCall() / declineToolCall() / resumeStream()"
+      - "recoverResume() with run claims and leases — abandoned after 60s without renewal"
+      - "explicit warning: in-memory store loses snapshots on process exit; needs persistent storage"
+    used_in: [04, 05]
+
+  - id: mastra-hitl-workflows
+    title: "Human-in-the-loop (Workflows)"
+    publisher: Mastra Docs
+    year: 2026
+    tier: 1
+    url: https://mastra.ai/docs/workflows/human-in-the-loop
+    verified: fetched
+    supports:
+      - "suspend() returns a payload explaining why it paused and what is needed"
+      - "resume() continues from the suspended step; bail() stops without error"
+      - "multi-turn human input via per-step resumeSchema"
+    used_in: [04, 05]
+
+  # ---------------------------------------------------------- commercial
+  - id: specky-pricing
+    title: "Per-Seat Pricing Is Dying: The AI Pricing Models Replacing It"
+    publisher: Specky
+    year: 2026
+    tier: 3
+    url: https://www.specky.space/blog/per-seat-pricing-is-dying-pricing-ai-agents
+    verified: search-only
+    supports:
+      - "Agentforce $2/conversation, ~$0.10/action, $125/user/mo"
+      - "Intercom Fin $0.99/outcome; Zendesk $1.50 committed / $2.00 PAYG per resolution"
+      - "Bessemer: AI gross margins ~50-60% vs 80-90% for classic SaaS"
+    caveat: "Aggregator. Re-check list prices before publishing."
+    used_in: []
+
+  # ------------------------------------------------------ risk / skeptical
+  - id: gravitee-agent-security
+    title: "Enterprises Have Learned to Deploy AI Agents. They Have Not Yet Learned to Answer for Them."
+    publisher: VMblog (republication of Gravitee's third State of AI Agent Security wave)
+    year: 2026
+    published: "2026-11-09"
+    tier: 3
+    url: https://vmblog.com/news/enterprises-have-learned-to-deploy-ai-agents-they-have-not-yet-learned-to-answer-for-them
+    primary: https://www.gravitee.io/state-of-ai-agent-security
+    verified: fetched
+    replacement_for: "forbes.com/councils/.../guardrails-wont-govern-agentic-ai-heres-what-will"
+    supports:
+      - "900 senior technology leaders, US + UK, fielded by Opinion Matters, Oct 2026"
+      - "52% report an agent-related security or privacy incident in the past year"
+      - "on average only 51% of agents have policy enforced on what they can do"
+      - "only 6% can revoke a rogue agent's access within an hour"
+      - "only 1 in 8 can fully reconstruct what an agent did 30 days ago"
+      - "17% give each agent its own identity"
+      - "of the 97% running agents that call other agents, only 27% define who is accountable across the chain"
+      - "six-property accountability framework, including 'Sponsor'"
+    caveat: >-
+      Vendor survey from an agent-management platform, with wave-to-wave
+      volatility: an earlier wave reported 38% named accountability where this
+      one reports under 10%. Direction is reliable; any single number is soft.
+    used_in: [02]
+
+# ------------------------------------------------- chapter 1 additions
+# Adoption economics: analyst revisions, pricing primaries, and the
+# untraceable figure. All appended 2026-12-13 during chapter assembly.
+
+  - id: gartner-hype-agentic-ai-2026
+    title: "Hype Cycle for Agentic AI 2026"
+    publisher: Gartner (Rajesh Kandaswamy)
+    year: 2026
+    published: "2026-04-15"
+    tier: 1
+    url: https://www.gartner.com/en/articles/hype-cycle-for-agentic-ai
+    verified: fetched
+    supports:
+      - "17% of organizations have deployed AI agents"
+      - ">60% expect to deploy within two years; 42% within twelve months, 22% in the year after"
+      - "described as the most aggressive adoption curve among emerging technologies measured"
+      - "agentic AI at the Peak of Inflated Expectations"
+      - "governance, identity, observability and FinOps named as prerequisite investments"
+    caveat: >-
+      Distinct document from `gartner-hype-agentic-2026`, whose url points at the
+      general AI Hype Cycle. This entry is the Agentic AI Hype Cycle and is where
+      the 17%/60% figures live. The "2-5 years to mainstream" and "second
+      consecutive cycle at Peak" readings are NOT in the public summary — they are
+      secondary readings of the chart and are labelled tier-2 in Ch1 prose.
+    used_in: [01]
+
+  - id: forrester-agentic-2026
+    title: "The State of Agentic AI, 2026: Companies Are Chasing, Few Are Catching"
+    publisher: Forrester Research
+    year: 2026
+    tier: 2
+    url: https://www.forrester.com/blogs/the-state-of-agentic-ai-in-2026-companies-are-chasing-few-are-catching
+    verified: search-index
+    supports:
+      - "three-quarters of firms are adopting agents"
+      - "few have agents in meaningful production beyond 'agentish' chatbots"
+    caveat: >-
+      Analyst blog, not a survey with a published instrument. Used as a fourth
+      independent adoption reading, not as a measurement.
+    used_in: [01]
+
+  - id: mit-nanda-genai-divide-pdf
+    title: "The GenAI Divide: State of AI in Business 2025"
+    publisher: MIT NANDA (PDF hosted by mlq.ai, not MIT)
+    year: 2025
+    published: "2025-07"
+    tier: 4
+    url: https://mlq.ai/media/quarterly_decks/v0.1_State_of_AI_in_Business_2025_Report.pdf
+    verified: unopened
+    supports:
+      - "cited by multiple independent sources as the origin of the '95% of pilots fail' claim"
+    caveat: >-
+      Third-party host, NOT opened; no MIT-hosted copy located. Provenance
+      unverified. Cited in Ch1 only to state that the claim is widely reported
+      and could not be verified to a primary source — never as evidence. Also
+      note the study examined custom enterprise GenAI systems, not agents.
+    used_in: [01]
+
+  - id: gartner-ai-spend-2026-09
+    title: "Gartner Forecasts Worldwide AI Spending to Grow 49.5% in 2026"
+    publisher: Gartner
+    year: 2026
+    published: "2026-09-16"
+    tier: 1
+    url: https://www.gartner.com/en/newsroom/press-releases/2026-09-16-gartner-forecasts-worldwide-ai-spending-to-grow-49-point-5-percent-in-2026
+    verified: fetched
+    supports:
+      - "prior forecast: AI Agents and Assistants at $29.2B (2026) and $65.5B (2027)"
+      - "total AI spending $2.67T (2026) -> $3.64T (2027)"
+      - "Gartner separated cross-functional agents and assistants from AI software and added consumer agents and assistants"
+      - "vendors are rapidly embedding agentic AI within their existing products"
+    caveat: >-
+      Load-bearing for the argument that Gartner redefined its own category
+      between quarters, so any series spanning the two forecasts compares two
+      different objects. Not a revision of an estimate; a revision of the object.
+    used_in: [01]
+
+  - id: agentmarketcap-201b
+    title: "The $201.9B Agentic AI Line Item"
+    publisher: AgentMarketCap
+    year: 2026
+    published: "2026-05-25"
+    tier: 4
+    url: https://agentmarketcap.ai/blog/2026/05/25/enterprise-agentic-ai-spending-201b-cio-budget-carve-out
+    verified: fetched
+    supports:
+      - "attributes $201.9B agentic AI spend in 2026, +141% YoY, to a January 2026 Gartner forecast"
+      - "the traceable origin of a figure that no Gartner primary could be found for"
+    caveat: >-
+      NOT evidence. Cited only as the origin of an untraceable number. The figure
+      is 6.7x Gartner's own published agent line for the same year.
+    used_in: [01]
+
+  - id: hubspot-pay-when-complete
+    title: "HubSpot's Customer Agent and Prospecting Agent now pay-when-complete"
+    publisher: HubSpot
+    year: 2026
+    published: "2026-04-14"
+    tier: 1
+    url: https://www.hubspot.com/company-news/hubspots-customer-agent-and-prospecting-agent-now-you-pay-when-the-task-is-complete
+    verified: fetched
+    supports:
+      - "$0.50 per resolved conversation, cut from $1.00 effective 14 April 2026"
+      - "$1.00 per lead for the prospecting agent"
+      - "50 credits per resolution"
+      - "65% resolution rate across 8,000+ customers"
+    used_in: [01]
+
+  - id: intercom-pricing
+    title: "Intercom Pricing"
+    publisher: Intercom
+    year: 2026
+    tier: 1
+    url: https://www.intercom.com/pricing
+    verified: fetched
+    supports:
+      - "Fin at $0.99 per outcome"
+      - "one outcome per conversation, maximum"
+      - "refunds on reopened conversations ('Never pay if Fin can't answer')"
+      - "spending limits and alerts keep your costs predictable — a shipped spend breaker"
+    caveat: >-
+      The strongest single evidence in the report that a token-budget breaker is
+      already a product surface, not a forecast. Listed price, not a negotiated one.
+    used_in: [01]
+
+  - id: zendesk-pricing
+    title: "Zendesk Pricing"
+    publisher: Zendesk
+    year: 2026
+    tier: 2
+    url: https://www.zendesk.com/pricing
+    verified: fetched
+    supports:
+      - "$1.50 committed and $2.00 pay-as-you-go per automated resolution"
+    caveat: >-
+      Prices render dynamically. The $1.50/$2.00 figures were cross-checked via
+      two independent roundups rather than read off the live page. Treat as
+      indicative of order of magnitude, not as a contractual quote.
+    used_in: [01]
+
+  - id: salesforce-agentforce-pricing
+    title: "Agentforce Pricing"
+    publisher: Salesforce
+    year: 2026
+    tier: 1
+    url: https://www.salesforce.com/agentforce/pricing
+    verified: fetched
+    supports:
+      - "$2.00 per conversation"
+      - "$0.10 per action via Flex Credits at $500 per 100,000"
+      - "$125/user/month unmetered add-on"
+      - "$5/user/mo Agentforce User License, $50/user/mo Coworker, $550/user/mo Max Edition"
+    used_in: [01]
+
+  - id: bessemer-ai-pricing
+    title: "The AI pricing and monetization playbook"
+    publisher: Bessemer Venture Partners
+    year: 2026
+    published: "2026-02"
+    tier: 2
+    url: https://www.bvp.com/atlas/the-ai-pricing-and-monetization-playbook
+    verified: fetched
+    supports:
+      - "AI gross margins of 50-60% against 80-90% for classic SaaS"
+      - "'Every AI query incurs real compute costs'"
+    caveat: >-
+      Investor playbook, not a survey. The margin band is a practitioner rule of
+      thumb. Replaces the secondary blog that carried the same figures.
+    used_in: [01]
+
+# ------------------------------------------------ chapter 3 additions
+# Vendor devguide pages and product docs. All devguide pages are the
+# authoritative source; blog posts were demoted to corroboration.
+
+  - id: aws-agentcore-policy-temporal
+    title: "Temporal policies — Amazon Bedrock AgentCore"
+    publisher: AWS documentation
+    year: 2026
+    tier: 1
+    url: https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/policy-temporal.html
+    verified: fetched
+    supports:
+      - "'Standard Cedar policies are stateless and consider only the current request'"
+      - "temporal policies are written in Dogwood, compatible with Cedar, supporting all existing Cedar policies"
+      - "Dogwood operators: formerly within, since within, count, sum"
+      - "example rules: approval before a transfer, block after n invocations, running total under budget"
+      - "'The policy engine records each session's events and evaluates these conditions on every request'"
+      - "session ID supplied by the caller via x-amzn-bedrock-agentcore-policy-session-id header"
+      - "'The Gateway does not generate a session ID on your behalf'"
+      - "'Starting a new session begins a new count' — a count limit constrains activity within a session, not across sessions"
+      - "fails closed: a request without a session ID errors when a temporal policy exists"
+      - "denied actions recorded as error events; a response condition never matches them"
+      - "quotas: 20 temporal policies per engine, 3 operators per policy, 24-hour maximum window"
+      - "no cross-Region or cross-account propagation; WAT must be forwarded manually"
+      - "a policy edit invalidates open sessions with a 409"
+    caveat: >-
+      The single most load-bearing source in the report and the one that
+      corrected three separate claims. Cite the devguide, never the launch blog.
+      The caller-supplied session ID is the finding: enforcement is deterministic
+      but the scope of history being enforced over is chosen by the governed party.
+    used_in: [02, 03, 05]
+
+  - id: anthropic-agent-sdk-subagents
+    title: "Subagents in the SDK"
+    publisher: Anthropic documentation
+    year: 2026
+    tier: 2
+    url: https://docs.anthropic.com/en/docs/agent-sdk/subagents
+    verified: search-index
+    replacement_for: "docs.anthropic.com/.../subagents (original path, unreachable)"
+    supports:
+      - "subagents carry tool allow-lists"
+      - "spawn depth defaults to 3 (CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH)"
+      - "concurrency defaults to 20"
+      - "maxBudgetUsd / max_budget_usd checked against total_cost_usd across the subagent tree"
+      - "run ends with error_max_budget_usd"
+    caveat: >-
+      All four Anthropic doc hosts blocked direct fetch; parameter values were
+      read via indexed excerpt. Verify the depth/concurrency/budget defaults
+      before publication.
+    used_in: [03]
+
+  - id: ms-agent-harness
+    title: "Agent Harness in Agent Framework"
+    publisher: Microsoft (devblogs)
+    year: 2026
+    published: "2026-03-12"
+    tier: 1
+    url: https://devblogs.microsoft.com/agent-framework/agent-harness-in-agent-framework
+    verified: fetched
+    supports:
+      - "Microsoft's definition of an agent harness: the layer where model reasoning connects to real execution"
+      - "'shell and filesystem access, approval flows, and context management across long-running sessions'"
+      - "AsHarnessAgent / create_harness_agent converts a chat client into a harness"
+    used_in: [03]
+
+  - id: xai-grok-bot-security-faq
+    title: "Grok Bot security FAQ"
+    publisher: xAI
+    year: 2026
+    tier: 2
+    url: https://docs.x.ai/grok-bot/security-faq
+    verified: search-index
+    supports:
+      - "inference hooks in Enforce Verdicts mode send each covered request to a customer security server"
+      - "in Allow or Block mode the server 'can block it before the model sees it'; Shadow mode only records the verdict"
+      - "connector policy and network policy are separate layers: blocking an app does not block its website"
+      - "site blocklist documented as best-effort, not a security boundary"
+      - "Teams without a network policy default to allow-all"
+    caveat: >-
+      Host blocked for direct fetch; content arrived via indexed excerpt, and the
+      retrieval layer substitutes entity names. Paraphrase; do not quote verbatim.
+      This page also reportedly narrows inference hooks to model inputs only, not
+      actions — unverified, and no claim in the report rests on action-level hooks.
+    used_in: [03]
+
+  - id: xai-grok-bot-computer-apps
+    title: "Use the computer and apps — Grok Bot"
+    publisher: xAI
+    year: 2026
+    published: "2026-10-01"
+    tier: 2
+    url: https://docs.x.ai/grok-bot/computer-and-apps
+    verified: search-index
+    supports:
+      - "one computer, shared by all of a member's Bots"
+      - "screens 'are separate work surfaces, not separate security boundaries'"
+      - "a credential or file placed there should be assumed reachable by every Bot on the account"
+      - "shared /workspace"
+    caveat: >-
+      Canonical page fetch-blocked; the two quotes were confirmed identically
+      across four retrieval paths (search index, two archived mirrors dated
+      2026-10-22 and 2026-09-07, and a third-party glossary). The vendor states
+      its own blast radius explicitly — this is the vendor's disclosure, not an
+      inference from missing documentation.
+    used_in: [03]
+
+  - id: workbuddy-enterprise-cloud
+    title: "WorkBuddy Enterprise product introduction"
+    publisher: Tencent Cloud documentation
+    year: 2026
+    tier: 1
+    url: https://cloud.tencent.com/document/product/862/116773
+    verified: fetched
+    supports:
+      - "WorkBuddy Managed Agents built on the WorkBuddy Harness kernel"
+      - "harness capability layers: orchestration, memory, action, control"
+      - "one session to one sandbox"
+      - "storage/compute separation so instance destruction loses no data"
+      - "in-place resumption of interrupted long tasks"
+      - "P95 wake-from-sleep <= 300 ms"
+      - "exposed through OpenAPI/SDK, A2A, MCP and IM Bot with unified identity and full-chain tracing"
+    used_in: [03]
+
+  - id: workbuddy-arch-community
+    title: "WorkBuddy architecture teardown"
+    publisher: Tencent Developer Community (single-author post)
+    year: 2026
+    tier: 4
+    url: https://developer.cloud.tencent.com/article/2651866
+    verified: search-index
+    supports:
+      - "a five-layer stack claim"
+      - "a cloud-sandbox-plus-local dual mode claim"
+    caveat: >-
+      Single-author developer-community post, NOT vendor documentation. Both
+      claims remain unverified and are flagged as such in-text. Cited only to
+      mark them as circulating-but-unconfirmed.
+    used_in: [03]
+
+# ------------------------------------------------ chapter 4 additions
+# Standards substrate and open-source frameworks.
+
+  - id: lf-a2a-launch
+    title: "Linux Foundation Launches the Agent2Agent Protocol Project"
+    publisher: Linux Foundation
+    year: 2025
+    published: "2025-06-23"
+    tier: 1
+    url: https://www.linuxfoundation.org/press/linux-foundation-launches-the-agent2agent-protocol-project-to-enable-secure-intelligent-communication-between-ai-agents
+    verified: fetched
+    supports:
+      - "A2A donated by Google at OSS NA Denver, 23 June 2025"
+      - "founding members: AWS, Cisco, Microsoft, Salesforce, SAP, ServiceNow"
+    used_in: [04]
+
+  - id: lf-a2a-v1
+    title: "A2A Protocol Surpasses 150 Organizations, Lands in Major Cloud Platforms"
+    publisher: Linux Foundation
+    year: 2026
+    published: "2026-04-09"
+    tier: 1
+    url: https://www.linuxfoundation.org/press/a2a-protocol-surpasses-150-organizations-lands-in-major-cloud-platforms-and-sees-enterprise-production-use-in-first-year
+    verified: fetched
+    supports:
+      - "A2A v1.0 announced at the one-year mark, 9 April 2026"
+      - "150+ supporting organizations"
+      - "Signed Agent Cards; five SDK languages"
+      - "integrations in Azure AI Foundry, Copilot Studio, AgentCore"
+    caveat: >-
+      LF announced v1.0 at the one-year mark on 2026-04-09; Google's own
+      anniversary post dates the v1.0 release to March 2026. Ch4 uses the LF date
+      with 'announced at its one-year mark' to stay strictly sourced.
+    used_in: [04]
+
+  - id: ms-agent-framework-workflows
+    title: "Microsoft Agent Framework — Workflow capabilities"
+    publisher: Microsoft Learn
+    year: 2026
+    tier: 1
+    url: https://learn.microsoft.com/en-us/agent-framework/user-guide/workflows/overview
+    verified: fetched
+    supports:
+      - "graph workflows with checkpoints and resume"
+      - "human-in-the-loop"
+      - "observability and visualisation"
+      - "orchestrations: sequential, concurrent, handoff, group-chat, Magentic"
+    used_in: [04]
+
+  - id: crewai-crews
+    title: "CrewAI Docs — Crews"
+    publisher: CrewAI
+    year: 2026
+    tier: 3
+    url: https://docs.crewai.com/en/concepts/crews
+    verified: fetched
+    supports:
+      - "role / goal / backstory agents"
+      - "sequential and hierarchical processes"
+      - "a manager agent that delegates tasks and validates outcomes"
+    used_in: [04]
+
+  - id: dify-intro
+    title: "Dify Docs — Introduction"
+    publisher: Dify
+    year: 2026
+    tier: 3
+    url: https://docs.dify.ai/en/introduction
+    verified: fetched
+    supports:
+      - "create agents, agentic workflows, and chatbots that draw on your own data"
+      - "publish as web apps or APIs"
+    used_in: [04]
+
+  - id: agentscope-arxiv
+    title: "AgentScope 1.0: A Scalable and Production-Ready Agent Framework"
+    publisher: arXiv 2508.16279
+    year: 2025
+    tier: 2
+    url: https://arxiv.org/abs/2508.16279
+    verified: fetched
+    supports:
+      - "ReAct-grounded design with systematic asynchrony"
+      - "runtime sandbox"
+      - "MCP registered as tools"
+      - "evaluation module and Studio"
+    used_in: [04]
+
+  - id: openhands-arxiv
+    title: "OpenHands: An Open Platform for AI Software Developers as Generalist Agents"
+    publisher: arXiv 2407.16741 (ICLR 2025)
+    year: 2024
+    tier: 2
+    url: https://arxiv.org/abs/2407.16741
+    verified: fetched
+    supports:
+      - "sandboxed code, shell and browser environment for software-engineering agents"
+      - "MIT licence, 188+ contributors"
+    used_in: [04]
+
+  - id: langgraph-interrupts
+    title: "LangGraph — Interrupts / human-in-the-loop"
+    publisher: LangChain documentation
+    year: 2026
+    tier: 1
+    url: https://docs.langchain.com/oss/python/langgraph/interrupts
+    verified: fetched
+    supports:
+      - "an interrupt requires a checkpointer, a thread ID and the interrupt call"
+      - "'A checkpointer is required to enable breakpoints'"
+      - "a node restarts from its beginning on resume"
+    caveat: >-
+      Source of the report's claim that approval without persistence is not
+      approval. The 'restarts from its beginning' detail is a real constraint
+      that HITL designs routinely miss.
+    used_in: [04]
+
+  - id: mcp-registry-preview
+    title: "Introducing the MCP Registry"
+    publisher: MCP Blog (Model Context Protocol)
+    year: 2025
+    published: "2025-09-08"
+    tier: 1
+    url: https://blog.modelcontextprotocol.io/posts/2025-09-08-mcp-registry-preview
+    verified: fetched
+    supports:
+      - "registry preview released 2025-09-08"
+      - "server metadata is self-reported"
+      - "'no data durability guarantees' in preview"
+      - "public and private sub-registries"
+    caveat: >-
+      Self-reported metadata plus no durability guarantee argues for pinning a
+      catalog snapshot rather than trusting a live registry — the rug-pull point.
+    used_in: [04]
+
+  - id: mastra-client-tools
+    title: "Mastra — Tools API reference (Client JS)"
+    publisher: Mastra
+    year: 2026
+    tier: 2
+    url: https://mastra.ai/reference/client-js/tools
+    verified: fetched
+    supports:
+      - "'This calls POST /tools/:toolId/execute, which runs the tool immediately'"
+      - "'Tools with requireApproval aren't paused for approval, because approval only applies to calls an agent makes'"
+      - "'Use RBAC and FGA to control who can run a tool'"
+    caveat: >-
+      A framework's own admission about its own control surface, which is
+      stronger evidence than a marketing claim would be. Load-bearing for Ch2's
+      argument that being outside the model loop is necessary but not sufficient:
+      the enforcement point must also be on the only path to the action.
+    used_in: [02]
+
+# ------------------------------------------------------------ known gaps
+known_gaps:
+  - id: mit-nanda-95pct
+    claim: "95% of enterprise GenAI pilots show no measurable P&L impact"
+    status: primary-not-located
+    handling: "Attribute as widely reported; do not present as verified."
+
+  - id: cross-framework-cost
+    claim: "Framework X uses Nx the tokens of framework Y"
+    status: no-credible-source
+    handling: "Compare frameworks on architecture only. Refuse quantitative cost claims."
+
+  - id: grok-harness-internals
+    claim: "xAI's internal harness design"
+    status: partially-covered
+    handling: "Public docs cover the multi-agent surface, tool sandbox, and context policy — not internals. Say so."
+
+  - id: dual-plane-validation
+    claim: "A dual-plane architecture measurably outperforms a monolithic one"
+    status: unfalsified-not-tested
+    handling: >-
+      ICA names predictive validation as its principal open task. No study yet
+      shows the dual-plane design wins on measured outcomes. State the frame as
+      a frame; do not claim it is proven.

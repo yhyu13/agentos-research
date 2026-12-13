@@ -1,0 +1,277 @@
+# Platform comparison matrix
+#
+# Compared on a single frame (A-E) so the table is not a feature list.
+# A  Execution substrate   - where agent code runs, isolation, credential reachability
+# B  Context policy        - what manages the window
+# C  Control surface       - what can authorize/stop an action, at what granularity
+# D  Durability / ledger   - is there an addressable record of what the model saw
+# E  Extension model       - how third-party capability arrives
+#
+# `unknown` means the public documentation does not describe it. It does NOT
+# mean the platform lacks the capability. Do not read absence as weakness.
+
+schema_version: "1.0"
+as_of: "2026-12-13"
+frame: [A_execution, B_context, C_control, D_ledger, E_extension]
+
+platforms:
+  - id: anthropic-managed-agents
+    name: Anthropic Managed Agents + Agent SDK
+    tier: 1
+    type: first-party
+    A_execution:
+      summary: "Harness decoupled from the sandbox; credentials never reachable from code execution"
+      isolation: sandbox
+      credential_indirection: true
+      evidence: "vault + MCP proxy; harness outside sandbox cut p50 TTFT ~60%, p95 >90%"
+    B_context:
+      summary: "Session log as durable context object; subagent context split"
+      compaction: unknown
+      memory: session-log
+      subagent_context_split: true
+    C_control:
+      summary: "Per-subagent tool allow-lists; spawn depth cap; concurrency cap; subtree cost cap"
+      granularity: subagent + subtree
+      policy_engine: none-described
+      budget_cap: "total_cost_usd across the subagent tree"
+      approval_gate: unknown
+    D_ledger:
+      summary: "getEvents() — session log lives outside the context window"
+      addressable: true
+      replayable: unknown
+      note: "Strongest published statement that the log, not the window, is the source of truth"
+    E_extension:
+      summary: "MCP; skills; tools"
+      mcp: true
+      a2a: unknown
+    sources: [anthropic-managed-agents, anthropic-subagents, anthropic-unhobbling]
+
+  - id: microsoft-maf-foundry
+    name: Microsoft Agent Framework 1.0 + Foundry Agent Service
+    tier: 1
+    type: first-party
+    ga: "2026-04-02"
+    A_execution:
+      summary: "Hosted agents on Foundry; sandboxing via Azure primitives"
+      isolation: platform
+      credential_indirection: "managed identity"
+    B_context:
+      summary: "Context compaction, FileMemoryProvider, TodoProvider, AgentModeProvider"
+      compaction: true
+      memory: file-backed
+      work_item_state: true
+      plan_execute_modes: true
+    C_control:
+      summary: "ToolApprovalAgent with 'don't ask again' rules; Entra Conditional Access at identity layer"
+      granularity: tool-call
+      policy_engine: "Entra Conditional Access (outside the loop)"
+      approval_gate: true
+      budget_cap: unknown
+    D_ledger:
+      summary: "OpenTelemetry tracing as a default"
+      addressable: partial
+      replayable: unknown
+      note: "Traces are observability, not a context object. Different guarantee."
+    E_extension:
+      summary: "MCP + A2A native; skills provider; Responses API as the tool-orchestration contract"
+      mcp: true
+      a2a: true
+    sources: [ms-maf-build-2026, ms-foundry-agents, ms-entra-agent-id]
+
+  - id: openai-agents-api
+    name: OpenAI Agents API (Codex harness as a service)
+    tier: 1
+    type: first-party
+    A_execution:
+      summary: "Pluggable sandbox providers: E2B, Modal, Cloudflare, Daytona"
+      isolation: pluggable
+      credential_indirection: "vault_ids"
+    B_context:
+      summary: "Automatic context compaction; tool search; multi-agent concurrency control"
+      compaction: true
+      memory: unknown
+      subagent_concurrency: "multi_agent.max_concurrent_subagents"
+    C_control:
+      summary: "Concurrency cap and vault-scoped credentials; approval model undocumented publicly"
+      granularity: subagent
+      policy_engine: unknown
+      budget_cap: unknown
+    D_ledger:
+      summary: "Responses API returns structured output items; persistence model undocumented"
+      addressable: partial
+      replayable: unknown
+    E_extension:
+      summary: "MCP; tools; pluggable sandboxes"
+      mcp: true
+      a2a: unknown
+    sources: [openai-agents-api]
+
+  - id: aws-agentcore
+    name: Amazon Bedrock AgentCore
+    tier: 1
+    type: first-party
+    ga: "2025-10-13"
+    A_execution:
+      summary: "Per-session microVM isolation; 8-hour execution windows; VPC + PrivateLink"
+      isolation: microvm-per-session
+      credential_indirection: "Identity module, OIDC IdP integration"
+    B_context:
+      summary: "Memory module: short-term event store + long-term extracted knowledge, namespace-isolated"
+      compaction: unknown
+      memory: managed-tiered
+    C_control:
+      summary: "Cedar + Dogwood policy at the Gateway, before tool execution; conditions on identity AND tool arguments; session-temporal rules"
+      granularity: action
+      policy_engine: cedar
+      policy_languages: [cedar, dogwood]
+      temporal_rules: true
+      temporal_examples: "approval-before-transfer; block-after-n-invocations; running-total-under-budget"
+      nl_authoring: "natural language compiled to Cedar, validated by automated reasoning"
+      rollout_mode: "LOG_ONLY"
+      approval_gate: unknown
+      budget_cap: "expressible as a running-total temporal rule"
+    D_ledger:
+      summary: "OTel-compatible telemetry; audit trails; session history retained internally for policy evaluation but NOT exposed as a queryable object"
+      addressable: partial
+      replayable: false
+      note: >-
+        CRITICAL: temporal policies require a durable record of what already
+        happened in the session. So AWS does have a ledger — but it is consumed
+        internally by the policy engine, not exposed to the model. Contrast
+        Anthropic, which exposes the log to the model but documents no
+        pre-action policy engine.
+    E_extension:
+      summary: "Gateway converts APIs/Lambda to MCP tools and fronts existing MCP servers; framework-agnostic; MCP + A2A"
+      mcp: true
+      a2a: true
+    sources: [aws-agentcore-ga, aws-agentcore-faq, aws-agentcore-policy]
+
+  - id: xai-grok
+    name: xAI Grok (Grok Bot + Agent Tools API + multi-agent)
+    tier: 1
+    type: first-party
+    A_execution:
+      summary: "Dedicated Firecracker microVM per MEMBER (not per agent); agent harness runs outside that computer; idle machines hibernate and wake on the next tool call"
+      isolation: firecracker-microvm-per-member
+      isolation_granularity: human
+      credential_indirection: true
+      note: >-
+        The decoupling matches Anthropic; the isolation granularity does not.
+        Anthropic's boundary is the session. xAI's boundary is the human — every
+        Bot on one account shares one computer, and the docs state that screens
+        are separate work surfaces, not separate security boundaries.
+    identity_model: deputy
+    identity_note: >-
+      "A Bot has no identity of its own and cannot hold more access than the
+      signed-in member." This is the OPPOSITE answer to Entra Agent ID, which
+      makes the agent a principal with a blueprint and a named sponsor.
+      Together they define the live fork: is an agent a person or a proxy?
+    B_context:
+      summary: "Separate store on the harness host for conversations, memories, routines and uploaded files; explicit advice that long agent loops benefit from context compaction"
+      compaction: recommended
+      memory: harness-side-store
+      encrypted_reasoning: true
+    C_control:
+      summary: "'Limits that don't depend on the LLM': isolation, network rules, connector policies and inference hooks enforced by the platform; auto-review + approvals on top"
+      granularity: connector + action
+      policy_engine: connector-policy
+      inference_hooks: true
+      admin_gated_actions: true
+      credential_rule: "'the model never sees passwords or tokens'"
+      budget_cap: "per-invocation tool pricing only"
+    D_ledger:
+      summary: "Enterprise audit log records admin changes; Action Recording can export Bot actions to an external collector"
+      addressable: partial
+      replayable: false
+      note: "Audit EXPORT, not replay. Export is evidence for a third party; replay is evidence for the system itself."
+    E_extension:
+      summary: "Connectors are MCP servers, OAuth tokens never reach the Bot or its computer; custom tooling; server-side web/X/files search and code execution"
+      mcp: true
+      a2a: unknown
+    sources: [xai-grok-bot-security, xai-grok-bot-docs, xai-multi-agent, xai-grok-47]
+
+  - id: tencent-workbuddy
+    name: Tencent WorkBuddy ("Buddy")
+    tier: 2
+    type: first-party
+    A_execution:
+      summary: "Local file operations on authorized folders; cloud sandbox claimed in vendor write-ups"
+      isolation: local-and-cloud
+      credential_indirection: unknown
+    B_context:
+      summary: "Docs describe autonomous planning and multimodal task handling, not context policy"
+      compaction: unknown
+      memory: unknown
+    C_control:
+      summary: "Product docs describe results review; governance surface not documented"
+      granularity: unknown
+      policy_engine: unknown
+      approval_gate: unknown
+      budget_cap: unknown
+    D_ledger:
+      summary: "Artifacts surfaced in a results panel; event model not documented"
+      addressable: unknown
+      replayable: unknown
+    E_extension:
+      summary: "Skill / Expert / Connector triad (vendor write-ups only)"
+      mcp: unknown
+      a2a: "claimed in vendor write-ups"
+    caveat: "Product docs + community articles only. No public architecture spec."
+    sources: [workbuddy-overview, workbuddy-arch-articles]
+
+# ---------------------------------------------------------------------------
+# The synthesis. This is the report's operative conclusion for a builder.
+# ---------------------------------------------------------------------------
+commoditization:
+  commoditized:
+    description: "Ships as a free default in >=3 platforms. Never a differentiator claim."
+    capabilities:
+      - per-session sandbox isolation
+      - context compaction
+      - memory providers
+      - work-item / todo state
+      - plan-vs-execute mode switching
+      - skill loading
+      - tool-approval prompts with persistence
+      - OpenTelemetry tracing
+      - MCP client
+      - pluggable sandbox providers
+  contested:
+    description: "Two vendors, different shapes. Watch, do not build speculatively."
+    capabilities:
+      - credential indirection via vault
+      - per-subagent spend caps
+      - stateless gateway routing of tool calls
+  rare:
+    description: "At most one platform, or none. This is where a small team can still matter."
+    capabilities:
+      - "ONE durable record of model-visible state that BOTH the agent and the governance plane can query, on the same semantics"
+      - "cross-vendor agent identity with named human accountability"
+      - "multi-party adversarial review converging on explicit blockers"
+    caveats:
+      - capability: "a ledger of model-visible state, as a product surface"
+        status: "contested — narrower than it first appeared"
+        detail: >-
+          Anthropic exposes the log TO THE MODEL (getEvents(), positional slices)
+          but documents no pre-action policy engine. AWS RETAINS session history
+          FOR THE POLICY ENGINE (temporal rules: approval-before-transfer,
+          block-after-n, running-total-under-budget) but does not expose it as a
+          queryable object. So a ledger exists in two vendors, for two different
+          consumers. Nobody publishes a system in which one ledger serves both.
+          THAT specific combination is the unoccupied position.
+      - capability: "pre-action policy on the action's own terms"
+        status: "one true instance"
+        detail: >-
+          AWS is the only one with a policy LANGUAGE (Cedar, plus Dogwood) that
+          conditions on tool arguments and session history. xAI states the
+          principle explicitly ('limits that don't depend on the LLM') and pairs
+          it with inference hooks, but publishes no policy language. Microsoft's
+          Entra authorizes the agent, not the specific argument — a different,
+          weaker object.
+      - capability: "replay"
+        status: "not unique"
+        detail: >-
+          Mastra (Apache-2.0, TypeScript) ships time-travel replay over authored
+          workflow step graphs. The distinction that survives: replaying steps is
+          debugging; replaying control-plane decisions is audit. Thinner than the
+          design documents imply.
