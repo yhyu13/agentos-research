@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Enterprise AgentOS 2026: Evidence & Architecture Network</title>
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --surface: #111827;
+      --surface-border: #1f2937;
+      --surface-hover: #1e293b;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --text-dim: #6b7280;
+      
+      --c-evidence: #3b82f6;   /* Blue */
+      --c-boundary: #ef4444;   /* Red - deterministic boundary */
+      --c-harness: #8b5cf6;    /* Purple - commoditized / platform */
+      --c-ledger: #10b981;     /* Emerald - ledger / product */
+      --c-orgos: #f59e0b;      /* Amber - OrgOS decisions */
+      --c-economics: #06b6d4;  /* Cyan - economics / pricing */
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      overflow: hidden;
+      display: flex;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    /* Top Control Bar */
+    header {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background: rgba(17, 24, 39, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--surface-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      z-index: 100;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #fff;
+    }
+
+    .brand .badge {
+      font-size: 11px;
+      background: rgba(59, 130, 246, 0.15);
+      color: #60a5fa;
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      padding: 2px 8px;
+      border-radius: 9999px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .cluster-filters {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .filter-btn {
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      color: var(--text-muted);
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .filter-btn:hover {
+      background: var(--surface-hover);
+      color: var(--text-main);
+    }
+
+    .filter-btn.active {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .filter-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    /* Main Workspace */
+    #graph-container {
+      flex: 1;
+      height: 100%;
+      position: relative;
+    }
+
+    svg {
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+
+    svg:active {
+      cursor: grabbing;
+    }
+
+    /* Graph Visual Styles */
+    .link {
+      stroke: #374151;
+      stroke-opacity: 0.6;
+      stroke-width: 1.5px;
+      transition: stroke 0.2s, stroke-opacity 0.2s;
+    }
+
+    .link.highlighted {
+      stroke: #93c5fd;
+      stroke-opacity: 1;
+      stroke-width: 2.5px;
+    }
+
+    .link.dashed {
+      stroke-dasharray: 4, 4;
+    }
+
+    .link-label {
+      font-size: 9px;
+      fill: var(--text-dim);
+      pointer-events: none;
+      text-anchor: middle;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .link-label.visible {
+      opacity: 1;
+    }
+
+    .node {
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .node circle {
+      stroke-width: 2px;
+      transition: all 0.2s ease;
+    }
+
+    .node:hover circle {
+      stroke: #fff;
+      filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.4));
+    }
+
+    .node.active circle {
+      stroke: #fff;
+      stroke-width: 3.5px;
+      filter: drop-shadow(0 0 14px currentColor);
+    }
+
+    .node.dimmed {
+      opacity: 0.15;
+    }
+
+    .node-label {
+      font-size: 11px;
+      font-weight: 500;
+      fill: var(--text-main);
+      pointer-events: none;
+      text-anchor: middle;
+      paint-order: stroke;
+      stroke: #0b0f19;
+      stroke-width: 3px;
+      stroke-linejoin: round;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .node-badge {
+      font-size: 8.5px;
+      font-family: ui-monospace, monospace;
+      fill: var(--text-muted);
+      text-anchor: middle;
+      pointer-events: none;
+    }
+
+    /* Sidebar Detail Panel */
+    #sidebar {
+      width: 440px;
+      height: 100%;
+      background: var(--surface);
+      border-left: 1px solid var(--surface-border);
+      padding: 80px 24px 24px 24px;
+      overflow-y: auto;
+      position: absolute;
+      right: 0;
+      top: 0;
+      box-shadow: -4px 0 24px rgba(0, 0, 0, 0.4);
+      transform: translateX(0);
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    #sidebar.collapsed {
+      transform: translateX(100%);
+    }
+
+    .sidebar-toggle {
+      position: absolute;
+      top: 72px;
+      left: -32px;
+      width: 32px;
+      height: 32px;
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      border-right: none;
+      border-radius: 6px 0 0 6px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .sidebar-header {
+      border-bottom: 1px solid var(--surface-border);
+      padding-bottom: 14px;
+    }
+
+    .cluster-tag {
+      font-size: 11px;
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+      display: inline-block;
+    }
+
+    .sidebar-title {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: #fff;
+    }
+
+    .sidebar-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+    }
+
+    .sidebar-section {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--surface-border);
+      border-radius: 8px;
+      padding: 14px;
+    }
+
+    .sidebar-section h3 {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-dim);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sidebar-body {
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: #d1d5db;
+    }
+
+    .sidebar-body strong {
+      color: #fff;
+    }
+
+    .metric-callout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .metric-box {
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 10px;
+      border-radius: 6px;
+      text-align: center;
+    }
+
+    .metric-value {
+      font-size: 18px;
+      font-weight: 800;
+      font-family: ui-monospace, monospace;
+      color: #60a5fa;
+    }
+
+    .metric-label {
+      font-size: 10.5px;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    .citation-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .citation-item {
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid var(--surface-border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+
+    .citation-tier {
+      display: inline-block;
+      font-size: 9px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(59, 130, 246, 0.2);
+      color: #93c5fd;
+      font-weight: 600;
+      margin-right: 6px;
+    }
+
+    .citation-title {
+      color: #fff;
+      font-weight: 500;
+    }
+
+    .citation-link {
+      display: block;
+      color: #60a5fa;
+      font-size: 11px;
+      text-decoration: none;
+      margin-top: 4px;
+      word-break: break-all;
+    }
+
+    .citation-link:hover {
+      text-decoration: underline;
+    }
+
+    .connections-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .connection-chip {
+      background: var(--surface-hover);
+      border: 1px solid var(--surface-border);
+      color: var(--text-muted);
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s;
+    }
+
+    .connection-chip:hover {
+      color: #fff;
+      border-color: #4b5563;
+      background: #374151;
+    }
+
+    /* Floating Legend */
+    .legend-card {
+      position: absolute;
+      bottom: 24px;
+      left: 24px;
+      background: rgba(17, 24, 39, 0.85);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--surface-border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 11.5px;
+      z-index: 50;
+      pointer-events: auto;
+    }
+
+    .legend-title {
+      font-weight: 600;
+      font-size: 11px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 5px;
+      color: var(--text-muted);
+    }
+
+    .legend-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    /* Mode Navigation / Zoom Controls */
+    .zoom-controls {
+      position: absolute;
+      bottom: 24px;
+      right: 464px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 50;
+      transition: right 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .zoom-btn {
+      width: 32px;
+      height: 32px;
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      color: var(--text-main);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: bold;
+      transition: background 0.15s;
+    }
+
+    .zoom-btn:hover {
+      background: var(--surface-hover);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <header>
+    <div class="brand">
+      <h1>AGENTOS EVIDENCE NETWORK</h1>
+      <span class="badge">Mg Code Teardown • Dual-Plane Architecture 2026</span>
+    </div>
+
+    <div class="cluster-filters" id="cluster-filters">
+      <button class="filter-btn active" data-cluster="all">All Dots</button>
+      <button class="filter-btn" data-cluster="economics">
+        <span class="filter-dot" style="background: var(--c-economics);"></span>Economics
+      </button>
+      <button class="filter-btn" data-cluster="boundary">
+        <span class="filter-dot" style="background: var(--c-boundary);"></span>Control Boundary
+      </button>
+      <button class="filter-btn" data-cluster="harness">
+        <span class="filter-dot" style="background: var(--c-harness);"></span>Commoditized Harness
+      </button>
+      <button class="filter-btn" data-cluster="ledger">
+        <span class="filter-dot" style="background: var(--c-ledger);"></span>Ledger & Standards
+      </button>
+      <button class="filter-btn" data-cluster="orgos">
+        <span class="filter-dot" style="background: var(--c-orgos);"></span>OrgOS Decisions
+      </button>
+    </div>
+  </header>
+
+  <!-- Graph Viewport -->
+  <div id="graph-container">
+    <svg id="network-svg"></svg>
+
+    <!-- Legend -->
+    <div class="legend-card">
+      <div class="legend-title">Evidence & Architecture Layers</div>
+      <div class="legend-row">
+        <span class="legend-swatch" style="background: var(--c-economics);"></span>
+        <span>Adoption Economics & Cost Anti-patterns</span>
+      </div>
+      <div class="legend-row">
+        <span class="legend-swatch" style="background: var(--c-boundary);"></span>
+        <span>Deterministic Control Boundary (Pre-action)</span>
+      </div>
+      <div class="legend-row">
+        <span class="legend-swatch" style="background: var(--c-harness);"></span>
+        <span>Commoditized Harness (Platforms)</span>
+      </div>
+      <div class="legend-row">
+        <span class="legend-swatch" style="background: var(--c-ledger);"></span>
+        <span>Ledger Plane & Stateless Protocols</span>
+      </div>
+      <div class="legend-row">
+        <span class="legend-swatch" style="background: var(--c-orgos);"></span>
+        <span>OrgOS Synthesis (Adopt / Diff / Drop)</span>
+      </div>
+    </div>
+
+    <!-- Zoom & Reset Controls -->
+    <div class="zoom-controls" id="zoom-controls">
+      <button class="zoom-btn" id="zoom-in" title="Zoom in">+</button>
+      <button class="zoom-btn" id="zoom-out" title="Zoom out">−</button>
+      <button class="zoom-btn" id="zoom-reset" title="Reset view">⟲</button>
+    </div>
+  </div>
+
+  <!-- Sidebar Inspector -->
+  <aside id="sidebar">
+    <button class="sidebar-toggle" id="sidebar-toggle">›</button>
+    
+    <div class="sidebar-header">
+      <span class="cluster-tag" id="detail-cluster">LAYER</span>
+      <h2 class="sidebar-title" id="detail-title">Select a Node</h2>
+      <div class="sidebar-subtitle" id="detail-id">Click any dot in the network to inspect primary evidence</div>
+    </div>
+
+    <div class="sidebar-section">
+      <h3>The Core Thesis / Insight</h3>
+      <div class="sidebar-body" id="detail-thesis">
+        Interactive knowledge network illustrating how primary empirical evidence, vendor teardowns, and architectural decisions connect into a cohesive agent operating system.
+      </div>
+      <div class="metric-callout" id="detail-metrics" style="display: none;">
+        <div class="metric-box">
+          <div class="metric-value" id="metric-1-val">-</div>
+          <div class="metric-label" id="metric-1-lbl">-</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-value" id="metric-2-val">-</div>
+          <div class="metric-label" id="metric-2-lbl">-</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <h3>Empirical Teardown & Mechanism</h3>
+      <div class="sidebar-body" id="detail-mechanism">
+        Hover over nodes to see directional relationships. Thick edges represent structural dependencies, while dashed edges represent verified vendor convergence or trade-offs.
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <h3>Parent Repo / OrgOS Decision (ADR)</h3>
+      <div class="sidebar-body" id="detail-decision">
+        Select an OrgOS node or its upstream dependencies to see concrete Adopt / Differentiate / Drop actions.
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <h3>Primary Sources & Benchmarks</h3>
+      <div class="citation-list" id="detail-citations">
+        <div class="citation-item">
+          <span class="citation-tier">TIER 1</span>
+          <span class="citation-title">Research Submodule Repository</span>
+          <div style="color: var(--text-muted); font-size: 11px; margin-top: 2px;">67 Verified Sources • 5 ADRs • Zero Marketing Claims</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <h3>Connected Nodes (Evidence Links)</h3>
+      <div class="connections-list" id="detail-connections">
+        <!-- Connected chips dynamically injected -->
+      </div>
+    </div>
+  </aside>
+
+  <script>
+    // -------------------------------------------------------------
+    // KNOWLEDGE GRAPH DATA DEFINITION
+    // -------------------------------------------------------------
+    const graphData = {
+      nodes: [
+        // CLUSTER: ECONOMICS
+        {
+          id: "adoption-gap",
+          label: "17% vs ≤10% Funnel Gap",
+          cluster: "economics",
+          radius: 20,
+          subtitle: "Gartner 17% intent vs McKinsey ≤10% scaled per function",
+          thesis: "Market hype collapses at the pilot boundary. While 62% experiment, only ≤10% scale in any single function. The barrier is governance, not model intelligence.",
+          mechanism: "Gartner's 17% measures deployment intent; McKinsey's 10% measures true operational scale; Deloitte measures that ~80% lack real-time guardrails, monitoring, and audit trails.",
+          decision: "**Adopt realistic planning baselines.** Stop sizing against $201.9B speculative TAM. Build for enterprise buyers demanding auditability and cost controls before giving autonomy.",
+          metrics: [
+            { val: "≤10%", lbl: "Realized Scale Ceiling" },
+            { val: "~80%", lbl: "Lack Mature Controls" }
+          ],
+          citations: [
+            { tier: "TIER 1", title: "Gartner Hype Cycle for Agentic AI 2026", url: "https://www.gartner.com/en/articles/hype-cycle-for-artificial-intelligence" },
+            { tier: "TIER 1", title: "McKinsey State of AI Global Survey 2025", url: "https://www.mckinsey.com/StateofAIReport" },
+            { tier: "TIER 1", title: "Deloitte: Agentic AI Scaling Faster Than Guardrails", url: "https://www.deloitte.com/us/en/insights/topics/emerging-technologies/ai-agents-scaling-faster.html" }
+          ]
+        },
+        {
+          id: "cancel-rate",
+          label: ">40% Cancellation by 2027",
+          cluster: "economics",
+          radius: 17,
+          subtitle: "Gartner forecast: cost, unclear value & inadequate risk controls",
+          thesis: "Cancellation is an executive funding veto, not a technical model failure. Projects are defunded because they lack deterministic boundaries and bleed inference tokens.",
+          mechanism: "Vendors engage in 'agent washing' (~130 of thousands are real agents). Without deterministic action gates, unbounded context growth and retry loops burn budget without progress.",
+          decision: "**Differentiate on budget containment.** Protect enterprise margin with pre-execution circuit breakers rather than post-run billing alerts.",
+          metrics: [
+            { val: ">40%", lbl: "Forecasted Cancellations" },
+            { val: "~130", lbl: "Real Agent Vendors" }
+          ],
+          citations: [
+            { tier: "TIER 1", title: "Gartner Predicts >40% Projects Canceled by 2027", url: "https://www.gartner.com/en/newsroom/press-releases/2025-06-25-gartner-predicts-over-40-percent-of-agentic-ai-projects-will-be-canceled-by-end-of-2027" }
+          ]
+        },
+        {
+          id: "outcome-pricing",
+          label: "Shift to Outcome Pricing",
+          cluster: "economics",
+          radius: 19,
+          subtitle: "$0.50-$2.00 per resolution forces pre-execution spend gates",
+          thesis: "Seat-based SaaS pricing is dying for AI agents. Outcome billing forces vendors to absorb token variance, making per-task spend breakers architectural life-and-death.",
+          mechanism: "HubSpot ($0.50), Intercom Fin ($0.99), Zendesk ($1.50-$2.00), Salesforce ($2.00/conv). If an agent loops repeatedly on failure, vendor gross margins collapse from 80% to negative.",
+          decision: "**Wire budget headroom into L1 tools/pre-execute.** Check remaining token budget before dispatching tools, refusing runaway loops deterministically.",
+          metrics: [
+            { val: "$0.50-$2", lbl: "Per Outcome Price Range" },
+            { val: "50-60%", lbl: "AI SaaS Gross Margin Ceiling" }
+          ],
+          citations: [
+            { tier: "TIER 1", title: "HubSpot Customer Agent Pricing Release", url: "https://www.hubspot.com/company-news/hubspots-customer-agent-and-prospecting-agent-now-you-pay-when-the-task-is-complete" },
+            { tier: "TIER 2", title: "Bessemer AI Pricing & Monetization Playbook", url: "https://www.bvp.com/atlas/the-ai-pricing-and-monetization-playbook" }
+          ]
+        },
+        {
+          id: "anti-patterns-cost",
+          label: "Measured Anti-Pattern Waste",
+          cluster: "economics",
+          radius: 22,
+          subtitle: "Anthropic benchmark: +89% per-call reviewer, +55% mandatory delegation",
+          thesis: "Governance expressed as prompt advice inflates token cost with zero accuracy gain. Only deterministic code outside the loop delivers real control.",
+          mechanism: "Per-call reviewer (+89% cost, 0 gain); mandatory delegation (+55% cost); verification ritual (+23% cost); 'be extra careful' prompt booster (+11% cost).",
+          decision: "**Drop semantic per-step auditing.** Enforce coarse deterministic gates at high-consequence action boundaries, not via repetitive prompt reviews.",
+          metrics: [
+            { val: "+89%", lbl: "Per-call Review Cost Delta" },
+            { val: "+55%", lbl: "Mandatory Specialist Cost" }
+          ],
+          citations: [
+            { tier: "TIER 1", title: "Anthropic: Unhobbling Agent Harnesses", url: "https://claude.dev/blog/unhobbling-agent-harnesses/" }
+          ]
+        },
+
+        // CLUSTER: BOUNDARY (CONTROL PLANE)
+        {
+          id: "dual-plane",
+          label: "Dual-Plane Architecture",
+          cluster: "boundary",
+          radius: 24,
+          subtitle: "Lin et al. (arXiv:2606.00288): Probabilistic vs Deterministic",
+          thesis: "Refuses the false dichotomy of LLM-as-CPU vs LLM-as-OS. Separates 'what can be computed' (probabilistic) from 'what should be computed' (deterministic control).",
+          mechanism: "The LLM executes inside the probabilistic plane. The control plane sits entirely outside the model's reach, intercepting actions at network and gateway boundaries.",
+          decision: "**Architectural foundation of OrgOS.** Keep the control plane code strictly unreachable and unpromptable by the agent itself.",
+          metrics: [
+            { val: "2 Planes", lbl: "Control vs Execution" },
+            { val: "0 Token", lbl: "Model Leak in Control Layer" }
+          ],
+          citations: [
+            { tier: "TIER 1", title: "Lin et al. Intelligent Computing Architecture (arXiv:2606.00288)", url: "https://arxiv.org/abs/2606.00288" }
+          ]
+        },
+        {
+          id: "deterministic-boundary",
+          label: "Deterministic Action Boundary",
+          cluster: "boundary",
+          radius: 25,
+          subtitle: "Pre-execute interception outside the model context loop",
+          thesis: "A boundary the model can argue with is not a boundary. The decision to permit an action must be made in deterministic code outside the loop before execution.",
+          mechanism: "Policy Enforcement Points (PEPs) intercept tool calls at the gateway. Rules condition on user identity, resource, and input parameters, rejecting invalid actions before execution.",
+          decision: "**ADR 0001: Enforce at the action boundary.** Wire `tools/pre-execute` hook immediately. Reject malicious or out-of-policy calls before dispatch.",
+          metrics: [
+            { val: "Pre-Exec", lbl: "Interception Phase" },
+            { val: "Default-Deny", lbl: "Security Posture" }
+          ],
+          citations: [
+            { tier: "TIER 1", title: "AWS Bedrock AgentCore Policy Documentation", url: "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/policy.html" },
+            { tier: "TIER 1", title: "Open Policy Agent Tool Calling Enforcement", url: "https://www.openpolicyagent.org/docs/agent-tool-calling" }
+          ]
+        },
+        {
+          id: "identity-principal-vs-deputy",
+          label: "Identity: Principal vs Deputy",
+          cluster: "boundary",
+          radius: 20,
+          subtitle: "Entra Agent ID (Principal) vs xAI Grok Bot (Deputy)",
+          thesis: "Agents must be tied to human accountability. Two models emerge: autonomous principal with sponsor vs user deputy sharing an execution surface.",
+          mechanism: "Entra Agent ID gives agents discrete identities, access packages, and named human sponsors with auto-transfer workflows. Grok Bot inherits user identity inside a microVM.",
+          decision: "**Require named human sponsors in OrgOS manifests.** Ensure every agent has an org-chart owner to prevent orphaned autonomous actors.",
+          metrics: [
+            { val: "1 Sponsor", lbl: "Per Autonomous Agent" },
+            { val: "Auto-transfer", lbl: "Lifecycle Workflow" }
+          ],
+          citations: [
+            { tier: "TIER 1", title: "Microsoft Entra Agent ID What's New", url: "https://learn.microsoft.com/en-us/entra/agent-id/whats-new-agent-id" },
+            { tier: "TIER 1", title: "xAI Grok Bot Security Overview", url: "https://docs.x.ai/grok-bot/security" }
+          ]
+        },
+        {
+          id: "temporal-policy",
+          label: "Stateful Temporal Rules (Cedar/Dogwood)",
+          cluster: "boundary",
+          radius: 21,
+          subtitle: "AWS Dogwood: formerly within, count, sum over session history",
+          thesis: "Stateless RBAC is insufficient for agents. Temporal policies evaluate past actions in the session (e.g. require approval before transfer, max 3 retries).",
+          mechanism: "AWS Dogwood extends Cedar with temporal constructs. However, AWS lets the caller supply the session ID, allowing malicious spenders to reset counters by minting a new ID.",
+          decision: "**Differentiate with server-minted session tokens.** OrgOS ledger scopes must be immutable and tamper-proof so agent subtrees cannot reset spend limits.",
+          metrics: [
+            { val: "Dogwood", lbl: "Temporal Policy Extension" },
+            { val: "Non-forgeable", lbl: "OrgOS Scope Token Req" }
+          ],
+          citations: [
+            { tier: "TIER 1", title: "AWS AgentCore Temporal Policies in Dogwood", url: "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/policy-temporal.html" }
+          ]
+        },
+
+        // CLUSTER: HARNESS (COMMODITIZED PLATFORMS)
+        {
+          id: "anthropic-managed",
+          label: "Anthropic: Loop Outside Sandbox",
+          cluster: "harness",
+          radius: 22,
+          subtitle: "Decoupled sandbox cut p50 TTFT ~60%, p95 >90%",
+          thesis: "The agent loop and sandbox must live on separate planes. Generated code runs in an isolated container while credentials stay in a separate vault behind an MCP proxy.",
+          mechanism: "The sandbox is treated as an ephemeral tool call: `execute(cmd) -> str`. The harness manages state outside the container, enabling instant reboots with `wake(sessionId)`.",
+          decision: "**Adopt sandbox/harness decoupling.** Keep tool execution ephemeral and isolate all secrets from agent-authored code.",
+          metrics: [
+            { val: "~60%", lbl: "p50 TTFT Reduction" },
+            { val: ">90%", lbl: "p95 TTFT Reduction" }
+          ],
+          citations: [
+            { tier: "TIER 1", title: "Anthropic: Scaling Managed Agents with Stable Interfaces", url: "https://www.anthropic.com/research/managed-agents" },
+            { tier: "TIER 1", title: "Anthropic SDK Subagents Documentation", url: "https://docs.anthropic.com/en/docs/agent-sdk/subagents" }
+          ]
+        },
+        {
+          id: "msft-maf-defaults",
+          label: "MAF 1.0: Commoditized Defaults",
+          cluster: "harness",
+          radius: 21,
+          subtitle: "Compaction, file memory, todo provider, tool approval ship free",
+          thesis: "The standard agent harness is now a free SDK default. Microsoft Agent Framework 1.0 ships the full stack out of the box in .NET and Python.",
+          mechanism: "Features include `FileMemoryProvider`, `TodoProvider`, `AgentModeProvider` (plan vs execute), `ToolApprovalAgent`, and OpenTelemetry tracing.",
+          decision: "**Drop reinvention of harness primitives.** Do not build custom compaction, file memory, or simple approval prompts. Focus OrgOS on adversarial governance.",
+          metrics: [
+            { val: "1.0 GA", lbl: "Microsoft BUILD 2026" },
+            { val: "Free SDK", lbl: "Default Features" }
+          ],
+          citations: [
+            { tier: "TIER 1", title: "Microsoft Agent Framework at BUILD 2026 Announcement", url: "https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-at-build-2026-announce/" }
+          ]
+        },
+        {
+          id: "xai-grok-security",
+          label: "xAI: Model-Independent Limits",
+          cluster: "harness",
+          radius: 20,
+          subtitle: "Inference hooks & network isolation 'because models can be misled'",
+          thesis: "Explicitly designs security under the assumption that LLMs can be tricked. Enforces network policy and inference request blocking directly on servers.",
+          mechanism: "Inference hooks evaluate incoming prompts and can block requests before the model sees them. MicroVMs provide strict inter-user isolation.",
+          decision: "**Adopt pre-step request gating.** Integrate fast pre-filters at `agent/pre-step` before dispatching prompts to LLM inference.",
+          metrics: [
+            { val: "Pre-Model", lbl: "Inference Hook Gating" },
+            { val: "MicroVM", lbl: "Firecracker Per-Member Isolation" }
+          ],
+          citations: [
+            { tier: "TIER 1", title: "xAI Grok Bot Security Documentation", url: "https://docs.x.ai/grok-bot/security" }
+          ]
+        },
+        {
+          id: "mastra-hitl",
+          label: "Mastra: HITL vs Authorization",
+          cluster: "harness",
+          radius: 23,
+          subtitle: "Apache-2.0 TypeScript: Durable suspend/resume, but ephemeral snapshots",
+          thesis: "Mastra provides excellent durable suspend/resume in TypeScript, but explicitly admits `requireApproval` is a consent gate, not access control.",
+          mechanism: "Mastra tools with approval pause before `execute()`, but direct HTTP execution skips it. Furthermore, run snapshots are deleted once completed, lacking a durable audit ledger.",
+          decision: "**ADR 0005: Depend on Mastra for durable primitives, differentiate on ledger & FGA.** Adopt Mastra's workflow suspend/resume; do not rebuild it.",
+          metrics: [
+            { val: "60s Lease", lbl: "Resume Takeover Timeout" },
+            { val: "Ephemeral", lbl: "Run Snapshots (Deleted at end)" }
+          ],
+          citations: [
+            { tier: "TIER 1", title: "Mastra Human-in-the-Loop Documentation", url: "https://mastra.ai/docs/agents/human-in-the-loop" },
+            { tier: "TIER 1", title: "Mastra Client SDK Tools Reference", url: "https://mastra.ai/reference/client-js/tools" }
+          ]
+        },
+
+        // CLUSTER: LEDGER & STANDARDS
+        {
+          id: "stateless-mcp",
+          label: "Stateless MCP 2026-07-28",
+          cluster: "ledger",
+          radius: 22,
+          subtitle: "Mcp-Method & Mcp-Name headers enable PEP at API Gateways",
+          thesis: "MCP retired stateful `initialize` and `Mcp-Session-Id`. Stateless headers allow Policy Enforcement Points to authorize requests without session affinity.",
+          mechanism: "Gateways parse `Mcp-Method` and `Mcp-Name` directly, consulting policy engines (Cedar/OPA) and rejecting calls in milliseconds before passing to backends.",
+          decision: "**Adopt MCP 2026-07-28 as standard interception boundary.** Intercept tool calls cleanly at the gateway layer without managing stateful websocket sessions.",
+          metrics: [
+            { val: "Zero-Affinity", lbl: "Gateway Architecture" },
+            { val: "5B+ Downloads", lbl: "AAIF MCP SDK Downloads" }
+          ],
+          citations: [
+            { tier: "TIER 1", title: "Model Context Protocol 2026-07-28 Specification Release", url: "https://blog.modelcontextprotocol.io/posts/2026-07-28/" },
+            { tier: "TIER 2", title: "AAIF First Anniversary Report", url: "https://aaif.io/blog/aaif-turns-one-the-people-building-the-internet-of-agents" }
+          ]
+        },
+        {
+          id: "ledger-plane",
+          label: "Ledger Plane: Model-Visible = Logged",
+          cluster: "ledger",
+          radius: 25,
+          subtitle: "Append-only SessionEvent stream serving both model & policy",
+          thesis: "The context window is an ephemeral projection; the durable event stream is the source of truth. Reconciles model-querying with policy audit.",
+          mechanism: "Anthropic uses `getEvents()` for model context; AWS uses session history for temporal policy. Nobody ships one record serving both. OrgOS does.",
+          decision: "**ADR 0002: The ledger is the product.** Enforce 'model-visible means logged' across all `SessionEvent` streams. Support positional replay and audit.",
+          metrics: [
+            { val: "100%", lbl: "Model-Visible Log Invariant" },
+            { val: "Dual", lbl: "Model Query + Policy Audit" }
+          ],
+          citations: [
+            { tier: "TIER 1", title: "Anthropic: The Session Is Not Claude's Context Window", url: "https://www.anthropic.com/research/managed-agents" }
+          ]
+        },
+
+        // CLUSTER: ORGOS DECISIONS
+        {
+          id: "orgos-l1-kernel",
+          label: "OrgOS L1: Action Boundary Hook",
+          cluster: "orgos",
+          radius: 21,
+          subtitle: "Wire missing tools/pre-execute; demote regex self-audit",
+          thesis: "Fix the load-bearing gap in OrgOS. `tools/pre-execute` was declared as a type but never wired to runtime execution.",
+          mechanism: "Register `tools/pre-execute` waterfall hook to enforce tool allow-lists, budget headroom, and path boundaries deterministically in <5ms.",
+          decision: "**Highest ROI fix in repo.** Implement `tools/pre-execute` in `src/plugin/index.ts`. Demote sycophancy regex to a fast lint pre-filter.",
+          metrics: [
+            { val: "1 Hook Fix", lbl: "Enables Action Governance" },
+            { val: "<5ms", lbl: "Deterministic Execution Time" }
+          ],
+          citations: [
+            { tier: "TIER 1", title: "OrgOS Architecture Decisions (docs/05-orgos-decisions.md)", url: "https://github.com/yhyu13/dsh-agentos" }
+          ]
+        },
+        {
+          id: "orgos-l2-manifest",
+          label: "OrgOS L2: Manifest is Truth",
+          cluster: "orgos",
+          radius: 19,
+          subtitle: "Reconcile orgos.yaml declarations with TypeScript expert presets",
+          thesis: "An organization cannot be a portable artifact if its manifest and runtime code disagree. Manifest declarations must drive permission envelopes.",
+          mechanism: "Reconcile `orgos.yaml` (4 declared agents) with `expert.ts` (3 code presets). Add validation scripts to ensure zero drift.",
+          decision: "**ADR 0003: Manifest is truth.** Parse tool allow-lists and permissions directly from `orgos.yaml` rather than hardcoding TS literals.",
+          metrics: [
+            { val: "1 Source", lbl: "Declarative Manifest" },
+            { val: "Zero-Drift", lbl: "Enforced at Build Time" }
+          ],
+          citations: [
+            { tier: "TIER 1", title: "ADR 0003: Manifest Is Single Source of Truth", url: "https://github.com/yhyu13/agentos-research" }
+          ]
+        },
+        {
+          id: "orgos-l3-review",
+          label: "OrgOS L3: Review by Objection",
+          cluster: "orgos",
+          radius: 22,
+          subtitle: "3-Way blind panel converging on Blockers, not simulated personas",
+          thesis: "Replace simulated org-chart personas with obligated objections: Security Boundary, Irreversibility, Hidden Assumption.",
+          mechanism: "Blind reviewers evaluate plans independently without seeing peers. They must either return `NO_OBJECTION` or raise explicit `BlockerItem`s that require resolution.",
+          decision: "**ADR 0004: Review by objection.** Keep L3 focused on high-consequence plan reviews, converging on blocker resolution before execution.",
+          metrics: [
+            { val: "3 Objections", lbl: "Boundary, Irreversible, Hidden" },
+            { val: "Convergence", lbl: "All Blockers Resolved" }
+          ],
+          citations: [
+            { tier: "TIER 1", title: "ADR 0004: Review by Objection Not Persona", url: "https://github.com/yhyu13/agentos-research" }
+          ]
+        },
+        {
+          id: "orgos-l4-council",
+          label: "OrgOS L4: Council Bus & Breaker",
+          cluster: "orgos",
+          radius: 20,
+          subtitle: "One-vote veto + persistent subtree token budget breaker",
+          thesis: "Retain one-vote veto for enterprise safety boards, but upgrade in-memory token counters to persistent subtree budget circuit breakers.",
+          mechanism: "Tracks cumulative spend across parent agent and all spawned subagents. Trips circuit breaker when spend exceeds limit, refusing further actions.",
+          decision: "**Adopt subtree budget caps.** Rebuild 50k in-memory counter into a durable, non-resettable budget breaker over the ledger.",
+          metrics: [
+            { val: "1-Vote Veto", lbl: "Council Bus Authority" },
+            { val: "Subtree Scope", lbl: "Non-Resettable Budget" }
+          ],
+          citations: [
+            { tier: "TIER 1", title: "ADR 0001 & ADR 0005 Council Architecture", url: "https://github.com/yhyu13/agentos-research" }
+          ]
+        },
+        {
+          id: "orgos-observation",
+          label: "Observation Plane: Workbench DAG",
+          cluster: "orgos",
+          radius: 23,
+          subtitle: "Pure deriveWorkbenchGraph projection over real SessionEvents",
+          thesis: "The Execution Workbench is a zero-coupling pure mathematical projection of the ledger, visualizing the live execution DAG, dependencies, and blockers.",
+          mechanism: "`deriveWorkbenchGraph(events)` reconstructs complete task status, blocker resolution, and dependency chains from the append-only stream.",
+          decision: "**Differentiate on Execution Workbench.** Replace synthetic `cli.ts` sample fixtures with real `SessionEvent` streams for live enterprise auditing.",
+          metrics: [
+            { val: "Pure Function", lbl: "Zero State In UI" },
+            { val: "Real Events", lbl: "100% Audit Reconstructability" }
+          ],
+          citations: [
+            { tier: "TIER 1", title: "ADR 0002: Ledger Is Product, Workbench Reads Real Events", url: "https://github.com/yhyu13/agentos-research" }
+          ]
+        }
+      ],
+      links: [
+        // Economics -> Boundary & Cost
+        { source: "adoption-gap", target: "cancel-rate", label: "fails into", dashed: false },
+        { source: "cancel-rate", target: "outcome-pricing", label: "forces shift to", dashed: false },
+        { source: "outcome-pricing", target: "anti-patterns-cost", label: "penalizes", dashed: false },
+        { source: "anti-patterns-cost", target: "deterministic-boundary", label: "proves need for", dashed: false },
+
+        // Boundary -> Foundations
+        { source: "dual-plane", target: "deterministic-boundary", label: "foundation of", dashed: false },
+        { source: "dual-plane", target: "identity-principal-vs-deputy", label: "governs identity", dashed: false },
+        { source: "deterministic-boundary", target: "temporal-policy", label: "requires stateful", dashed: false },
+        { source: "deterministic-boundary", target: "stateless-mcp", label: "enforced via", dashed: false },
+
+        // Platforms & Teardowns -> Boundary & Ledger
+        { source: "anthropic-managed", target: "dual-plane", label: "proves split", dashed: true },
+        { source: "anthropic-managed", target: "ledger-plane", label: "pioneered getEvents", dashed: false },
+        { source: "msft-maf-defaults", target: "identity-principal-vs-deputy", label: "ships Entra Agent ID", dashed: true },
+        { source: "xai-grok-security", target: "deterministic-boundary", label: "validates model-free limits", dashed: true },
+        { source: "mastra-hitl", target: "deterministic-boundary", label: "proves approval != access", dashed: true },
+
+        // Standards & Ledger -> Decisions
+        { source: "stateless-mcp", target: "orgos-l1-kernel", label: "specifies PEP headers", dashed: false },
+        { source: "ledger-plane", target: "orgos-observation", label: "projected by", dashed: false },
+        { source: "temporal-policy", target: "orgos-l4-council", label: "informs subtree breaker", dashed: false },
+
+        // OrgOS Inter-layer Connections
+        { source: "deterministic-boundary", target: "orgos-l1-kernel", label: "realized by ADR 0001", dashed: false },
+        { source: "identity-principal-vs-deputy", target: "orgos-l2-manifest", label: "declares sponsors in", dashed: false },
+        { source: "orgos-l1-kernel", target: "orgos-l2-manifest", label: "evaluates presets of", dashed: false },
+        { source: "orgos-l2-manifest", target: "orgos-l3-review", label: "configures rules for", dashed: false },
+        { source: "orgos-l3-review", target: "orgos-l4-council", label: "escalates blockers to", dashed: false },
+        { source: "orgos-l4-council", target: "outcome-pricing", label: "enforces margin budget", dashed: true },
+        { source: "ledger-plane", target: "orgos-l1-kernel", label: "records pre-exec events", dashed: false },
+        { source: "mastra-hitl", target: "orgos-l1-kernel", label: "depends on primitives", dashed: true }
+      ]
+    };
+
+    // -------------------------------------------------------------
+    // D3 GRAPH RENDERING & INTERACTION
+    // -------------------------------------------------------------
+    const container = document.getElementById("graph-container");
+    const svg = d3.select("#network-svg");
+    const width = container.clientWidth;
+    const height = container.clientHeight;
+
+    const colorMap = {
+      economics: "var(--c-economics)",
+      boundary: "var(--c-boundary)",
+      harness: "var(--c-harness)",
+      ledger: "var(--c-ledger)",
+      orgos: "var(--c-orgos)"
+    };
+
+    // Zoom setup
+    const g = svg.append("g");
+    const zoom = d3.zoom()
+      .scaleExtent([0.3, 3])
+      .on("zoom", (event) => {
+        g.attr("transform", event.transform);
+      });
+
+    svg.call(zoom);
+
+    // Zoom Buttons
+    d3.select("#zoom-in").on("click", () => svg.transition().call(zoom.scaleBy, 1.3));
+    d3.select("#zoom-out").on("click", () => svg.transition().call(zoom.scaleBy, 0.7));
+    d3.select("#zoom-reset").on("click", () => {
+      svg.transition().duration(600).call(
+        zoom.transform,
+        d3.zoomIdentity.translate(width / 2, height / 2).scale(0.85).translate(-width / 2, -height / 2)
+      );
+    });
+
+    // Arrow markers for directed edges
+    svg.append("defs").selectAll("marker")
+      .data(["normal", "highlighted"])
+      .enter().append("marker")
+      .attr("id", d => `arrow-${d}`)
+      .attr("viewBox", "0 -5 10 10")
+      .attr("refX", 22)
+      .attr("refY", 0)
+      .attr("markerWidth", 6)
+      .attr("markerHeight", 6)
+      .attr("orient", "auto")
+      .append("path")
+      .attr("d", "M0,-5L10,0L0,5")
+      .attr("fill", d => d === "highlighted" ? "#93c5fd" : "#4b5563");
+
+    // Force simulation setup
+    const simulation = d3.forceSimulation(graphData.nodes)
+      .force("link", d3.forceLink(graphData.links).id(d => d.id).distance(140).strength(0.7))
+      .force("charge", d3.forceManyBody().strength(-480))
+      .force("center", d3.forceCenter(width / 2 - 160, height / 2 + 10))
+      .force("collide", d3.forceCollide().radius(d => d.radius + 28).iterations(2));
+
+    // Render Links
+    const linkGroup = g.append("g").attr("class", "links");
+    const link = linkGroup.selectAll("line")
+      .data(graphData.links)
+      .enter().append("line")
+      .attr("class", d => `link ${d.dashed ? "dashed" : ""}`)
+      .attr("marker-end", "url(#arrow-normal)");
+
+    // Render Link Labels
+    const linkLabel = g.append("g").attr("class", "link-labels")
+      .selectAll("text")
+      .data(graphData.links)
+      .enter().append("text")
+      .attr("class", "link-label")
+      .text(d => d.label);
+
+    // Render Nodes
+    const nodeGroup = g.append("g").attr("class", "nodes");
+    const node = nodeGroup.selectAll("g")
+      .data(graphData.nodes)
+      .enter().append("g")
+      .attr("class", "node")
+      .call(d3.drag()
+        .on("start", dragstarted)
+        .on("drag", dragged)
+        .on("end", dragended))
+      .on("click", (event, d) => {
+        event.stopPropagation();
+        selectNode(d);
+      });
+
+    // Node circles with thematic halo
+    node.append("circle")
+      .attr("r", d => d.radius)
+      .attr("fill", d => colorMap[d.cluster])
+      .attr("fill-opacity", 0.85)
+      .attr("stroke", d => colorMap[d.cluster])
+      .attr("stroke-opacity", 0.4);
+
+    // Inner glowing ring
+    node.append("circle")
+      .attr("r", d => d.radius * 0.45)
+      .attr("fill", "#fff")
+      .attr("fill-opacity", 0.25);
+
+    // Node text labels
+    node.append("text")
+      .attr("class", "node-label")
+      .attr("dy", d => d.radius + 15)
+      .text(d => d.label);
+
+    // Subtitle badge
+    node.append("text")
+      .attr("class", "node-badge")
+      .attr("dy", d => d.radius + 28)
+      .text(d => d.cluster.toUpperCase());
+
+    // Simulation tick handler
+    simulation.on("tick", () => {
+      link
+        .attr("x1", d => d.source.x)
+        .attr("y1", d => d.source.y)
+        .attr("x2", d => d.target.x)
+        .attr("y2", d => d.target.y);
+
+      linkLabel
+        .attr("x", d => (d.source.x + d.target.x) / 2)
+        .attr("y", d => (d.source.y + d.target.y) / 2 - 4);
+
+      node.attr("transform", d => `translate(${d.x},${d.y})`);
+    });
+
+    // -------------------------------------------------------------
+    // DRAG HANDLERS
+    // -------------------------------------------------------------
+    function dragstarted(event, d) {
+      if (!event.active) simulation.alphaTarget(0.3).restart();
+      d.fx = d.x;
+      d.fy = d.y;
+    }
+
+    function dragged(event, d) {
+      d.fx = event.x;
+      d.fy = event.y;
+    }
+
+    function dragended(event, d) {
+      if (!event.active) simulation.alphaTarget(0);
+      d.fx = null;
+      d.fy = null;
+    }
+
+    // -------------------------------------------------------------
+    // INSPECTOR & INTERACTION LOGIC
+    // -------------------------------------------------------------
+    let selectedNode = null;
+
+    function selectNode(d) {
+      selectedNode = d;
+
+      // Update Node Visuals
+      node.classed("active", n => n.id === d.id);
+      node.classed("dimmed", n => {
+        const isNeighbor = graphData.links.some(l => 
+          (l.source.id === d.id && l.target.id === n.id) ||
+          (l.target.id === d.id && l.source.id === n.id)
+        );
+        return n.id !== d.id && !isNeighbor;
+      });
+
+      // Update Link Visuals
+      link.classed("highlighted", l => l.source.id === d.id || l.target.id === d.id);
+      link.attr("marker-end", l => (l.source.id === d.id || l.target.id === d.id) ? "url(#arrow-highlighted)" : "url(#arrow-normal)");
+      linkLabel.classed("visible", l => l.source.id === d.id || l.target.id === d.id);
+
+      // Populate Sidebar Inspector
+      const sidebar = document.getElementById("sidebar");
+      sidebar.classList.remove("collapsed");
+      document.getElementById("sidebar-toggle").innerText = "›";
+
+      document.getElementById("detail-cluster").innerText = d.cluster.toUpperCase();
+      document.getElementById("detail-cluster").style.color = colorMap[d.cluster];
+      document.getElementById("detail-title").innerText = d.label;
+      document.getElementById("detail-id").innerText = d.subtitle || d.id;
+
+      document.getElementById("detail-thesis").innerHTML = d.thesis;
+      document.getElementById("detail-mechanism").innerHTML = d.mechanism;
+      document.getElementById("detail-decision").innerHTML = d.decision;
+
+      // Metrics
+      const metricsBox = document.getElementById("detail-metrics");
+      if (d.metrics && d.metrics.length >= 2) {
+        metricsBox.style.display = "grid";
+        document.getElementById("metric-1-val").innerText = d.metrics[0].val;
+        document.getElementById("metric-1-lbl").innerText = d.metrics[0].lbl;
+        document.getElementById("metric-2-val").innerText = d.metrics[1].val;
+        document.getElementById("metric-2-lbl").innerText = d.metrics[1].lbl;
+      } else {
+        metricsBox.style.display = "none";
+      }
+
+      // Citations
+      const citationsContainer = document.getElementById("detail-citations");
+      citationsContainer.innerHTML = "";
+      if (d.citations && d.citations.length > 0) {
+        d.citations.forEach(c => {
+          const div = document.createElement("div");
+          div.className = "citation-item";
+          div.innerHTML = `
+            <span class="citation-tier">${c.tier}</span>
+            <span class="citation-title">${c.title}</span>
+            <a class="citation-link" href="${c.url}" target="_blank" rel="noopener noreferrer">${c.url} ↗</a>
+          `;
+          citationsContainer.appendChild(div);
+        });
+      } else {
+        citationsContainer.innerHTML = "<div style='color: var(--text-dim); font-size:12px;'>Synthesized from parent chapters.</div>";
+      }
+
+      // Connected Nodes
+      const connectionsContainer = document.getElementById("detail-connections");
+      connectionsContainer.innerHTML = "";
+      const connectedEdges = graphData.links.filter(l => l.source.id === d.id || l.target.id === d.id);
+      
+      connectedEdges.forEach(l => {
+        const neighbor = l.source.id === d.id ? l.target : l.source;
+        const direction = l.source.id === d.id ? "→" : "←";
+        const chip = document.createElement("div");
+        chip.className = "connection-chip";
+        chip.innerHTML = `<span style="color: ${colorMap[neighbor.cluster]}">●</span> ${direction} ${neighbor.label} <span style="font-size:9px; opacity:0.6;">(${l.label})</span>`;
+        chip.onclick = (e) => {
+          e.stopPropagation();
+          selectNode(neighbor);
+        };
+        connectionsContainer.appendChild(chip);
+      });
+    }
+
+    // Reset selection on background click
+    svg.on("click", () => {
+      selectedNode = null;
+      node.classed("active", false).classed("dimmed", false);
+      link.classed("highlighted", false).attr("marker-end", "url(#arrow-normal)");
+      linkLabel.classed("visible", false);
+    });
+
+    // -------------------------------------------------------------
+    // CLUSTER FILTERS
+    // -------------------------------------------------------------
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+
+        const targetCluster = btn.getAttribute("data-cluster");
+
+        if (targetCluster === "all") {
+          node.style("display", "block");
+          link.style("display", "block");
+          linkLabel.style("display", "block");
+        } else {
+          node.style("display", d => d.cluster === targetCluster ? "block" : "none");
+          link.style("display", l => (l.source.cluster === targetCluster && l.target.cluster === targetCluster) ? "block" : "none");
+          linkLabel.style("display", l => (l.source.cluster === targetCluster && l.target.cluster === targetCluster) ? "block" : "none");
+        }
+      });
+    });
+
+    // Sidebar Toggle
+    const sidebar = document.getElementById("sidebar");
+    const toggleBtn = document.getElementById("sidebar-toggle");
+    const zoomControls = document.getElementById("zoom-controls");
+
+    toggleBtn.addEventListener("click", () => {
+      sidebar.classList.toggle("collapsed");
+      const isCollapsed = sidebar.classList.contains("collapsed");
+      toggleBtn.innerText = isCollapsed ? "‹" : "›";
+      zoomControls.style.right = isCollapsed ? "24px" : "464px";
+    });
+
+    // Initial default focus
+    const initialFocus = graphData.nodes.find(n => n.id === "deterministic-boundary");
+    if (initialFocus) {
+      setTimeout(() => {
+        selectNode(initialFocus);
+      }, 500);
+    }
+  </script>
+</body>
+</html>
